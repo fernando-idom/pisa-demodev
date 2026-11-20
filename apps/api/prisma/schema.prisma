@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  name         String
+  passwordHash String     @map("password_hash")
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  printLogs    PrintLog[]
+
+  @@map("users")
+}
+
+model AlternateAddress {
+  id              String   @id @default(cuid())
+  sapClientId     String   @unique @map("sap_client_id")
+  hospitalName    String   @map("hospital_name")
+  sapAddressRef   String   @default("") @map("sap_address_ref")
+  overrideAddress String   @map("override_address")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("alternate_addresses")
+}
+
+model ShiftRepresentative {
+  shiftCode          String   @id @map("shift_code")
+  label              String
+  schedule           String
+  representativeName String   @map("representative_name")
+  roleTitle          String   @map("role_title")
+  notaryPower        String   @default("") @map("notary_power")
+  sealCode           String   @default("") @map("seal_code")
+  isActive           Boolean  @default(false) @map("is_active")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("shift_representatives")
+}
+
+// Bitacora de emision de solo insercion (append-only)
+model PrintLog {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id])
+  deliveryNumbers String   @map("delivery_numbers")
+  clientTypes     String   @map("client_types")
+  templatesUsed   String   @map("templates_used")
+  pdfSha256       String   @map("pdf_sha256")
+  status          String   @default("GENERATED")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("print_logs")
+}

@@ -1,0 +1,22 @@
+{
+  "name": "pisa-print-hub",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm run dev --workspace=@pisa/api",
+    "dev:web": "npm run dev --workspace=@pisa/web",
+    "build": "npm run build --workspace=@pisa/shared && npm run build --workspace=@pisa/api && npm run build --workspace=@pisa/web",
+    "test": "npm run build --workspace=@pisa/shared && npm run test --workspace=@pisa/api",
+    "db:generate": "npm run db:generate --workspace=@pisa/api",
+    "db:migrate": "npm run db:migrate --workspace=@pisa/api",
+    "db:seed": "npm run db:seed --workspace=@pisa/api"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

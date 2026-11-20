@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pisa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-pisa_print}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pisa} -d ${POSTGRES_DB:-pisa_print}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pisa}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-pisa_print}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET in .env}
+      SEED_DEFAULT_PASSWORD: ${SEED_DEFAULT_PASSWORD:?Define SEED_DEFAULT_PASSWORD in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      SAP_PROVIDER: ${SAP_PROVIDER:-mock}
+      SAP_ENDPOINT_URL: ${SAP_ENDPOINT_URL:-}
+      SAP_HTTP_METHOD: ${SAP_HTTP_METHOD:-GET}
+      SAP_DELIVERY_PARAM: ${SAP_DELIVERY_PARAM:-entrega}
+      SAP_AUTH_TYPE: ${SAP_AUTH_TYPE:-none}
+      SAP_AUTH_TOKEN: ${SAP_AUTH_TOKEN:-}
+      SAP_AUTH_USER: ${SAP_AUTH_USER:-}
+      SAP_AUTH_PASSWORD: ${SAP_AUTH_PASSWORD:-}
+      SAP_API_KEY_HEADER: ${SAP_API_KEY_HEADER:-x-api-key}
+      SAP_TIMEOUT_MS: ${SAP_TIMEOUT_MS:-10000}
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --pisa-azul: #103D8F;
+  --pisa-rojo: #D52B1E;
+  --pisa-naranja: #F28C00;
+  --sidebar: #0B2453;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-muted: #C2D4F8;
+  --sidebar-active: #163570;
+  --background: #F4F6FA;
+  --card: #FFFFFF;
+  --card-header: #F8FAFD;
+  --foreground: #0F1B2D;
+  --muted-foreground: #55617A;
+  --border: #DAE1EC;
+  --input-border: #7A869A;
+  --primary: #103D8F;
+  --primary-hover: #0C2F70;
+  --secondary: #E8EDF6;
+  --accent: #E5ECF8;
+  --destructive: #C8261B;
+  --destructive-subtle: #FEF2F2;
+  --destructive-border: #FECACA;
+  --destructive-text: #991B1B;
+  --success: #1C7A4C;
+  --success-subtle: #ECFDF5;
+  --success-border: #A7F3D0;
+  --success-text: #065F46;
+  --warning: #F28C00;
+  --warning-subtle: #FFFBEB;
+  --warning-border: #FDE68A;
+  --warning-text: #8A4700;
+  --info-subtle: #EFF6FF;
+  --info-border: #BFDBFE;
+  --info-text: #1E40AF;
+  --ring: #3D6FD1;
+}
+
+@theme inline {
+  --color-pisa-azul: var(--pisa-azul);
+  --color-pisa-rojo: var(--pisa-rojo);
+  --color-pisa-naranja: var(--pisa-naranja);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input-border: var(--input-border);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-card: var(--card);
+  --color-card-header: var(--card-header);
+  --color-destructive: var(--destructive);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+  --font-sans: 'Atkinson Hyperlegible Next', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  a,
+  button {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  [data-surface="dark"] :focus-visible {
+    outline-color: #93C5FD;
+  }
+
+  .text-h1 {
+    font-size: 1.75rem;
+    line-height: 2.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .text-h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .text-h3 {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+  }
+
+  .text-sm-pisa {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+  }
+
+  .font-mono-code {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@layer components {
+  /* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
+  dialog:modal {
+    overscroll-behavior: contain;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 20px 50px color-mix(in srgb, var(--sidebar) 25%, transparent);
+    max-width: min(560px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    width: 100%;
+  }
+
+  dialog::backdrop {
+    background: color-mix(in srgb, var(--sidebar) 45%, transparent);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Accessible tabs indicator via border on pseudo-element (never color alone) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--primary);
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--primary);
+}
+
+/* Responsive semantic table with sticky header & container-query card fallback */
+.table-container {
+  container-type: inline-size;
+  max-inline-size: 100%;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.pisa-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.pisa-table > thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--card-header);
+}
+
+.pisa-table > thead > tr > th,
+.pisa-table > tbody > tr > th,
+.pisa-table > tbody > tr > td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.pisa-table > tbody > tr {
+  min-height: 3rem;
+}
+
+.pisa-table > thead > tr > th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.pisa-table > tbody > tr:last-child > td,
+.pisa-table > tbody > tr:last-child > th {
+  border-bottom: 0;
+}
+
+@container (width < 580px) {
+  .table-wrapper {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .pisa-table,
+  .pisa-table > thead,
+  .pisa-table > tbody,
+  .pisa-table > tbody > tr,
+  .pisa-table > tbody > tr > th,
+  .pisa-table > tbody > tr > td {
+    display: block;
+  }
+
+  .pisa-table > thead {
+    display: none;
+  }
+
+  .pisa-table > tbody > tr:not(.pisa-table-empty) {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .pisa-table > tbody > tr:last-child {
+    margin-block-end: 0;
+  }
+
+  .pisa-table > tbody > tr.pisa-table-empty {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+  }
+
+  .pisa-table > tbody > tr > th,
+  .pisa-table > tbody > tr > td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pisa-table > tbody > tr > :last-child {
+    border-bottom: 0;
+  }
+
+  .pisa-table > tbody > tr > th[data-label]::before,
+  .pisa-table > tbody > tr > td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--muted-foreground);
+    margin-inline-end: 0.25rem;
+  }
+}
