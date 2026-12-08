@@ -13,6 +13,63 @@ export interface SapProvider {
 }
 
 const MOCK_DELIVERIES: Record<string, Record<string, unknown>> = {
+  '293286004': {
+    deliveryNumber: '293286004',
+    orderNumber: '260689749',
+    orderReference: '274674493',
+    contractNumber: '—',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'Laboratorios PISA S.A. de C.V.',
+    clientType: 'IMSS',
+    clientName: 'IMSS DELEGACION NORTE DEL DF',
+    sapClientId: '358003150900',
+    destinationName: 'I.M.S.S.(ALMACEN DELEGACION NORTE DEL DISTRITO FEDERAL)',
+    sapAddress: 'Almacén Delegación Norte del Distrito Federal',
+    deliveryDate: '2026-11-17',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '010 000 5291 00',
+        description:
+          'MEROPENEM SOLUCION INYECTABLE CADA FRASCO AMPULA CON POLVO CONTIENE: MEROPENEM TRIHIDRATADO EQUIVALENTE A 500 MG DE MEROPENEM. ENVASE CON 1 FRASCO AMPULA.',
+        batch: 'J25A043',
+        manufactureDate: '04-2025',
+        expiryDate: '04-2027',
+        quantity: 229,
+        unit: 'PZA',
+      },
+    ],
+  },
+  '293284063': {
+    deliveryNumber: '293284063',
+    orderNumber: '—',
+    contractNumber: 'IB/1682/2025',
+    supplyOrder: 'IMB-09-02-2026-09269525-U013',
+    clues: 'DFIMB002674',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'Laboratorios PISA S.A. de C.V.',
+    clientType: 'BIENESTAR',
+    clientName: 'IMSS BIENESTAR SERVICIOS PÚBLICOS DE SALUD',
+    sapClientId: 'IMSSB22032024LAGO',
+    destinationName: 'HOSPITAL GENERAL AJUSCO MEDIO "DRA. OBDULIA RODRIGUEZ RODRIGUEZ"',
+    sapAddress: 'CALLE ENCINOS NO. 41 AMPLIACION MIGUEL HIDALGO 4TA SECCION TLALPAN DF 14250',
+    deliveryDate: '2026-11-13',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '040.000.4060.00',
+        description:
+          'Midazolam. Solución Inyectable Cada ampolleta contiene Clorhidrato de midazolam equivalente a 50 mg de midazolam o Midazolam 50 mg Envase con 5 ampolletas con 10 ml.',
+        batch: 'B26G305',
+        manufactureDate: '31-08-2026',
+        expiryDate: '31-08-2028',
+        quantity: 290,
+        unit: 'PZA',
+      },
+    ],
+  },
   '0080412377': {
     deliveryNumber: '0080412377',
     orderNumber: '4500910001',

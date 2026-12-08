@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" id="09-verificando-sesion-skeleton">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="900" fill="#F4F6FA"/>
+  <g id="SidebarSkeleton">
+    <rect x="0" y="0" width="228" height="900" fill="#0B2453"/>
+    <rect x="16" y="16" width="28" height="28" rx="6" fill="#163570"/>
+    <rect x="56" y="16" width="112" height="14" rx="4" fill="#163570"/>
+    <rect x="56" y="36" width="80" height="10" rx="4" fill="#163570"/>
+    <rect x="16" y="76" width="196" height="44" rx="8" fill="#163570"/>
+    <rect x="16" y="128" width="196" height="44" rx="8" fill="#163570"/>
+  </g>
+  <g id="HeaderSkeleton">
+    <rect x="228" y="0" width="1212" height="48" fill="#FFFFFF"/>
+    <line x1="228" y1="48" x2="1440" y2="48" stroke="#DAE1EC" stroke-width="1"/>
+    <rect x="252" y="14" width="192" height="20" rx="6" fill="#E8EDF6"/>
+    <rect x="1256" y="12" width="160" height="24" rx="12" fill="#E8EDF6"/>
+  </g>
+  <g id="MainSkeleton">
+    <rect x="260" y="80" width="224" height="32" rx="8" fill="#E8EDF6"/>
+    <rect x="260" y="122" width="320" height="16" rx="6" fill="#E8EDF6"/>
+    <rect x="260" y="164" width="1148" height="96" rx="12" fill="#E8EDF6"/>
+    <rect x="260" y="284" width="1148" height="256" rx="12" fill="#E8EDF6"/>
+  </g>
+</svg>

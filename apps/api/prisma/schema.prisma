@@ -59,3 +59,11 @@ model PrintLog {
   @@index([createdAt])
   @@map("print_logs")
 }
+
+model DeliveryRemission {
+  deliveryNumber  String   @id @map("delivery_number")
+  remissionNumber String   @map("remission_number")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("delivery_remissions")
+}

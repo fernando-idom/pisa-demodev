@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" id="05-mantenimiento-turnos">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="900" fill="#F4F6FA"/>
+  <g id="Sidebar">
+    <rect x="0" y="0" width="228" height="900" fill="#0B2453"/>
+    <g transform="translate(20,20) scale(0.7778)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#3D6FD1" stroke="#93C5FD" stroke-width="1.1"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="60" y="32" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Gestor de documentos</text>
+    <text x="60" y="48" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">PiSA Texcoco</text>
+    <line x1="0" y1="68" x2="228" y2="68" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    
+    <g transform="translate(24,98) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+    <g transform="translate(42,95) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></g>
+    <text x="66" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="500" fill="#C2D4F8" text-anchor="start">Imprimir entrega</text>
+    <rect x="12" y="131" width="204" height="44" rx="8" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <g transform="translate(24,148) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+    <g transform="translate(42,145) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></g>
+    <text x="66" y="158" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="start">Tablas de mantenimiento</text>
+    <line x1="0" y1="835" x2="228" y2="835" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    <circle cx="32" cy="868" r="18" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <text x="32" y="872" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">LM</text>
+    <text x="60" y="864" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Laura Méndez</text>
+    <text x="60" y="880" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">operador</text>
+    <g transform="translate(196,860) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></g>
+  </g>
+  <g id="TopHeader">
+    <rect x="228" y="0" width="1212" height="48" fill="#FFFFFF"/>
+    <line x1="228" y1="48" x2="1440" y2="48" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="252" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Configuración</text>
+    <g transform="translate(354,17) scale(0.5833)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+    <text x="376" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start">Tablas de mantenimiento</text>
+    <g>
+      <rect x="560" y="12" width="124" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(570,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="585" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">SAP conectado</text>
+    </g>
+    
+    <g>
+      <rect x="908" y="12" width="240" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(918,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="933" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">Turno Matutino (06:00 - 14:00 hrs)</text>
+    </g>
+    <rect x="1158" y="12" width="258" height="24" rx="12" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="1170" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">Firma en actas:</text>
+    <text x="1256" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">Lic. Ana Torres Villalobos</text>
+  </g>
+
+  <g id="PageHeading">
+    <text x="260" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F1B2D" text-anchor="start">Tablas de mantenimiento</text>
+    <text x="260" y="132" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Sustituye domicilios de entrega SAP y define el representante legal por turno activo (PiSA Texcoco).</text>
+  </g>
+
+  <g id="TabsBar">
+    <line x1="260" y1="196" x2="1408" y2="196" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="276" y="180" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#55617A" text-anchor="start">Direcciones alternas (2)</text>
+    <text x="476" y="180" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#103D8F" text-anchor="start">Representantes por turno (3)</text>
+    <rect x="460" y="193" width="212" height="3" fill="#103D8F"/>
+  </g>
+
+  <text x="260" y="228" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Selecciona el turno en curso. El nombre, cargo y poder notarial del apoderado activo se inyectan automáticamente en todos los documentos emitidos.</text>
+  <g filter="url(#shadow-card)">
+      <rect x="260" y="254" width="369" height="356" rx="12" fill="#FFFFFF" stroke="#103D8F" stroke-width="2"/>
+      <text x="280" y="292" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="17" font-weight="700" fill="#103D8F" text-anchor="start">TURNO MATUTINO</text>
+      <text x="280" y="310" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">06:00 - 14:00 hrs</text>
+      <g>
+      <rect x="495" y="274" width="114" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(505,281) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="520" y="290" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">Activo ahora</text>
+    </g>
+      <line x1="280" y1="332" x2="609" y2="332" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="280" y="358" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="600" fill="#55617A" text-anchor="start">APODERADO LEGAL</text>
+      <text x="280" y="382" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F1B2D" text-anchor="start">Lic. Ana Torres Villalobos</text>
+      <text x="280" y="404" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Apoderada Legal · PiSA Texcoco</text>
+      <text x="280" y="444" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Escritura Pública No. 48,215 ante Notario 12</text>
+      <text x="280" y="466" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#103D8F" text-anchor="start">Sello: PISA-TXC-MAT-771</text>
+      <line x1="280" y1="526" x2="609" y2="526" stroke="#DAE1EC" stroke-width="1"/>
+      <g>
+    <rect x="280" y="546" width="108" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    
+    <text x="334" y="573" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="middle">Editar</text>
+  </g>
+    </g><g filter="url(#shadow-card)">
+      <rect x="649" y="254" width="369" height="356" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="669" y="292" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="17" font-weight="700" fill="#103D8F" text-anchor="start">TURNO VESPERTINO</text>
+      <text x="669" y="310" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">14:00 - 22:00 hrs</text>
+      <g>
+      <rect x="906" y="274" width="92" height="24" rx="12" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <g transform="translate(916,281) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+      <text x="931" y="290" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">Inactivo</text>
+    </g>
+      <line x1="669" y1="332" x2="998" y2="332" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="669" y="358" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="600" fill="#55617A" text-anchor="start">APODERADO LEGAL</text>
+      <text x="669" y="382" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F1B2D" text-anchor="start">Lic. Ricardo Peña Ortiz</text>
+      <text x="669" y="404" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Apoderado Legal · Despacho Hospitalario</text>
+      <text x="669" y="444" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Escritura Pública No. 47,980 ante Notario 8</text>
+      <text x="669" y="466" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#103D8F" text-anchor="start">Sello: PISA-TXC-VES-419</text>
+      <line x1="669" y1="526" x2="998" y2="526" stroke="#DAE1EC" stroke-width="1"/>
+      <g>
+    <rect x="669" y="546" width="212" height="44" rx="8" fill="#103D8F"/>
+    
+    <text x="775" y="573" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Activar turno</text>
+  </g><g>
+    <rect x="891" y="546" width="107" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    
+    <text x="944.5" y="573" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="middle">Editar</text>
+  </g>
+    </g><g filter="url(#shadow-card)">
+      <rect x="1038" y="254" width="369" height="356" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="1058" y="292" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="17" font-weight="700" fill="#103D8F" text-anchor="start">TURNO NOCTURNO</text>
+      <text x="1058" y="310" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">22:00 - 06:00 hrs</text>
+      <g>
+      <rect x="1295" y="274" width="92" height="24" rx="12" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <g transform="translate(1305,281) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+      <text x="1320" y="290" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">Inactivo</text>
+    </g>
+      <line x1="1058" y1="332" x2="1387" y2="332" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="1058" y="358" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="600" fill="#55617A" text-anchor="start">APODERADO LEGAL</text>
+      <text x="1058" y="382" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F1B2D" text-anchor="start">Lic. Mónica Ruiz Cárdenas</text>
+      <text x="1058" y="404" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Apoderada Legal · Embarques Nocturno</text>
+      <text x="1058" y="444" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Escritura Pública No. 49,002 ante Notario 12</text>
+      <text x="1058" y="466" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#103D8F" text-anchor="start">Sello: PISA-TXC-NOC-102</text>
+      <line x1="1058" y1="526" x2="1387" y2="526" stroke="#DAE1EC" stroke-width="1"/>
+      <g>
+    <rect x="1058" y="546" width="212" height="44" rx="8" fill="#103D8F"/>
+    
+    <text x="1164" y="573" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Activar turno</text>
+  </g><g>
+    <rect x="1280" y="546" width="107" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    
+    <text x="1333.5" y="573" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="middle">Editar</text>
+  </g>
+    </g>
+</svg>

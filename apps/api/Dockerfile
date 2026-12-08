@@ -1,10 +1,11 @@
 FROM node:24-alpine AS builder
 WORKDIR /app
 
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
-RUN npm install --workspace=@pisa/shared --workspace=@pisa/api
+COPY apps/web/package.json apps/web/
+RUN npm ci --workspace=@pisa/shared --workspace=@pisa/api
 
 COPY packages/shared packages/shared
 COPY apps/api apps/api
@@ -12,16 +13,23 @@ RUN npm run build --workspace=@pisa/shared \
  && npm run db:generate --workspace=@pisa/api \
  && npm run build --workspace=@pisa/api
 
-FROM node:24-alpine
+FROM builder AS production-dependencies
+RUN npm prune --omit=dev
+
+FROM builder AS migrate
+CMD ["./node_modules/.bin/prisma", "migrate", "deploy", "--schema=apps/api/prisma/schema.prisma"]
+
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+ENV PORT=8080
 
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=builder /app/packages/shared/package.json ./packages/shared/
 COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY --from=builder /app/apps/api/package.json ./apps/api/
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 
-EXPOSE 3001
-CMD ["sh", "-c", "npx prisma db push --schema=apps/api/prisma/schema.prisma && node apps/api/dist/main.js"]
+EXPOSE 8080
+CMD ["node", "apps/api/dist/main.js"]

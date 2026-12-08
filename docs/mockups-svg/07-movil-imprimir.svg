@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" id="07-movil-imprimir">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="390" height="844" fill="#F4F6FA"/>
+  <g id="MobileHeader">
+    <rect x="0" y="0" width="390" height="104" fill="#0B2453"/>
+    <g transform="translate(16,12) scale(0.6667)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#3D6FD1" stroke="#93C5FD" stroke-width="1.1"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="50" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="start">PiSA Texcoco</text>
+    <circle cx="322" cy="24" r="16" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <text x="322" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">LM</text>
+    <g transform="translate(356,16) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></g>
+    <line x1="0" y1="48" x2="390" y2="48" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    <rect x="12" y="56" width="166" height="40" rx="8" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <g transform="translate(24,71) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+    <text x="42" y="80" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="start">Imprimir entrega</text>
+    <g transform="translate(194,71) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+    <text x="212" y="80" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#C2D4F8" text-anchor="start">Mantenimiento</text>
+  </g>
+
+  <g id="MobileSubheader">
+    <rect x="0" y="104" width="390" height="44" fill="#FFFFFF"/>
+    <line x1="0" y1="148" x2="390" y2="148" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="16" y="130" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start">Imprimir entrega</text>
+    <g>
+      <rect x="248" y="114" width="126" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(258,121) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="273" y="130" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">Turno Matutino</text>
+    </g>
+  </g>
+
+  <g id="MobileMain">
+    <text x="16" y="184" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F1B2D" text-anchor="start">Imprimir entrega</text>
+    <text x="16" y="206" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Escanea o captura entregas SAP (PiSA Texcoco).</text>
+
+    <g id="MobileScanner" filter="url(#shadow-card)">
+      <rect x="16" y="224" width="358" height="136" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <rect x="30" y="240" width="330" height="52" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+      <g transform="translate(44,256) scale(0.7500)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></g>
+      <text x="72" y="271" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start">Escanea el número de entrega…</text>
+      <g>
+    <rect x="30" y="302" width="330" height="44" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    
+    <text x="195" y="329" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="middle">Agregar entrega</text>
+  </g>
+    </g>
+
+    <g id="MobileDeliveryCard" filter="url(#shadow-card)">
+      <rect x="16" y="378" width="358" height="232" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <g>
+      <rect x="30" y="398" width="16" height="16" rx="4" fill="#103D8F"/>
+      <path d="M33.5 406 L36.5 409 L42.5 403" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+      <text x="56" y="411" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="start">0080412377</text>
+      <g transform="translate(342,398) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+      <line x1="16" y1="432" x2="374" y2="432" stroke="#DAE1EC" stroke-width="1"/>
+
+      <g>
+      <rect x="30" y="468" width="54" height="24" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+      <text x="57" y="484" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E40AF" text-anchor="middle">IMSS</text>
+    </g>
+      <g>
+      <rect x="92" y="468" width="140" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+      <g transform="translate(102,475) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+      <text x="117" y="484" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#8A4700" text-anchor="start">Domicilio alterno</text>
+    </g>
+      <text x="30" y="512" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F1B2D" text-anchor="start"><tspan x="30" dy="0">HOSPITAL GENERAL REGIONAL NO. 196</tspan><tspan x="30" dy="18">IMSS ECATEPEC</tspan></text>
+      <text x="30" y="550" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="30" dy="0">Av. Central Carlos Hank González Km 12.5,</tspan><tspan x="30" dy="16">Puerta 3 Andén Farmacia...</tspan></text>
+
+      <line x1="16" y1="576" x2="374" y2="576" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="30" y="598" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">Partidas: 3 partidas</text>
+      <text x="360" y="598" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="end">Acta IMSS · Lotes</text>
+    </g>
+
+    <g id="MobileStickyBar" filter="url(#shadow-sticky)">
+      <rect x="16" y="716" width="358" height="104" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="30" y="744" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">1 entrega · 2 documentos · Lic. Ana Torres</text>
+      <g>
+    <rect x="30" y="760" width="330" height="44" rx="8" fill="#103D8F"/>
+    
+    <text x="195" y="787" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Imprimir (1)</text>
+  </g>
+    </g>
+  </g>
+</svg>

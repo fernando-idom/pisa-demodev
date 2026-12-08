@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" id="12-error-inesperado-boundary">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="900" fill="#F4F6FA"/>
+  <g id="ErrorBoundaryCard" filter="url(#shadow-card)">
+    <rect x="496" y="254" width="448" height="392" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <g transform="translate(528,286) scale(0.8889)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#103D8F"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="572" y="298" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="start">PiSA Texcoco</text>
+    <text x="572" y="315" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Gestor de documentos</text>
+
+    <text x="528" y="366" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="20" font-weight="700" fill="#0F1B2D" text-anchor="start">Ocurrió un error inesperado</text>
+    <text x="528" y="392" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="528" dy="0">Se produjo una falla en la interfaz. Recarga la</tspan><tspan x="528" dy="20">aplicación para continuar.</tspan></text>
+
+    <rect x="528" y="446" width="384" height="68" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1"/>
+    <text x="542" y="470" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="13" font-weight="400" fill="#991B1B" text-anchor="start"><tspan x="542" dy="0">TypeError: Cannot read properties of</tspan><tspan x="542" dy="18">undefined (reading 'availableDocuments')</tspan></text>
+
+    <g>
+    <rect x="528" y="560" width="384" height="44" rx="8" fill="#103D8F"/>
+    <g transform="translate(628,574) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></g>
+    <text x="730" y="587" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Recargar aplicación</text>
+  </g>
+  </g>
+</svg>

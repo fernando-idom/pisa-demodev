@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" id="13a-movil-login">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="390" height="844" fill="#F4F6FA"/>
+  <g id="MobileLoginCard" filter="url(#shadow-card)">
+    <rect x="16" y="108" width="358" height="628" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <g transform="translate(40,134) scale(0.7778)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#103D8F"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="78" y="153" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="start">PiSA Texcoco · Gestor de Impresión</text>
+
+    <text x="40" y="214" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F1B2D" text-anchor="start">Iniciar sesión</text>
+    <text x="40" y="240" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="40" dy="0">Ingresa con el usuario asignado para</tspan><tspan x="40" dy="20">operar en PiSA Texcoco.</tspan></text>
+
+    <text x="40" y="294" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="500" fill="#0F1B2D" text-anchor="start">Usuario</text>
+    <rect x="40" y="304" width="310" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    <text x="54" y="331" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start">Ej. operador</text>
+
+    <text x="40" y="376" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="500" fill="#0F1B2D" text-anchor="start">Contraseña</text>
+    <rect x="40" y="386" width="310" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    <text x="54" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start">••••••••</text>
+    <g transform="translate(320,400) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></g>
+
+    <text x="40" y="456" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="40" dy="0">¿Olvidaste tu contraseña? Pide a un</tspan><tspan x="40" dy="19">Administrador que la restablezca.</tspan></text>
+
+    <g>
+    <rect x="40" y="504" width="310" height="44" rx="8" fill="#103D8F"/>
+    
+    <text x="195" y="531" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Iniciar sesión</text>
+  </g>
+
+    <line x1="40" y1="580" x2="350" y2="580" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="40" y="610" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">Entorno de prueba (SAP simulado)</text>
+    <text x="40" y="630" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Usa la cuenta configurada para este entorno.</text>
+  </g>
+</svg>

@@ -7,10 +7,8 @@ export const ClientTypeSchema = z.enum(['IMSS', 'BIENESTAR']);
 export type ClientType = z.infer<typeof ClientTypeSchema>;
 
 export const DocumentTemplateIdSchema = z.enum([
-  'imss_acta_entrega',
-  'imss_relacion_lotes',
-  'bienestar_acta_entrega',
-  'bienestar_relacion_lotes',
+  'imss_cartas_entrega',
+  'bienestar_cartas_entrega',
 ]);
 export type DocumentTemplateId = z.infer<typeof DocumentTemplateIdSchema>;
 
@@ -38,7 +36,11 @@ export type DeliveryItem = z.infer<typeof DeliveryItemSchema>;
 export const NormalizedDeliverySchema = z.object({
   deliveryNumber: z.string().min(1),
   orderNumber: z.string(),
+  orderReference: z.string().optional(),
   contractNumber: z.string(),
+  supplyOrder: z.string().optional(),
+  remissionNumber: z.string().optional(),
+  clues: z.string().optional(),
   plantCode: z.string(),
   plantName: z.string(),
   societyName: z.string(),
@@ -131,6 +133,11 @@ export const PrintSingleRequestSchema = z.object({
   templateId: DocumentTemplateIdSchema,
 });
 export type PrintSingleRequest = z.infer<typeof PrintSingleRequestSchema>;
+
+export const UpdateDeliveryRemissionSchema = z.object({
+  remissionNumber: z.string().trim().min(1, 'Captura la orden de remisión').max(64),
+});
+export type UpdateDeliveryRemission = z.infer<typeof UpdateDeliveryRemissionSchema>;
 
 export interface HealthResponse {
   status: 'ok';

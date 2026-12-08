@@ -5,13 +5,14 @@ import type {
   DocumentTemplateId,
   HealthResponse,
   LoginResponse,
+  NormalizedDelivery,
   ShiftCode,
   ShiftRepresentative,
   UpdateShiftRepresentative,
   UpsertAlternateAddress,
 } from '@pisa/shared';
 
-const TOKEN_KEY = 'pisa_print_token';
+export const TOKEN_KEY = 'pisa_print_token';
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -125,12 +126,6 @@ async function requestPdf(url: string, body: unknown): Promise<PdfResponse> {
   };
 }
 
-export function openPdfInNewTab(blob: Blob): void {
-  const url = URL.createObjectURL(blob);
-  window.open(url, '_blank', 'noopener');
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 export function downloadPdfBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -230,6 +225,21 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ deliveryNumbers }),
     }),
+  saveDeliveryRemission: (deliveryNumber: string, remissionNumber: string) =>
+    requestJson<NormalizedDelivery>(
+      `/api/v1/deliveries/${encodeURIComponent(deliveryNumber)}/remission`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ remissionNumber }),
+      },
+    ),
+  deleteDeliveryRemission: (deliveryNumber: string) =>
+    requestJson<NormalizedDelivery>(
+      `/api/v1/deliveries/${encodeURIComponent(deliveryNumber)}/remission`,
+      {
+        method: 'DELETE',
+      },
+    ),
 
   printBatch: (deliveryNumbers: string[]) =>
     requestPdf('/api/v1/print/batch', { deliveryNumbers }),

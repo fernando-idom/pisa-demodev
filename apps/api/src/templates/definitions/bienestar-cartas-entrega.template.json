@@ -1,0 +1,646 @@
+{
+  "basePdf": {
+    "width": 215.9,
+    "height": 279.4,
+    "padding": [12, 14, 14, 14]
+  },
+  "schemas": [
+    [
+      {
+        "name": "zcv7_deliveryNumber",
+        "type": "text",
+        "position": { "x": 14, "y": 56 },
+        "width": 50,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_placeAndDate",
+        "type": "text",
+        "position": { "x": 66, "y": 56 },
+        "width": 135.9,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_titleBox",
+        "type": "rectangle",
+        "position": { "x": 14, "y": 66 },
+        "width": 187.9,
+        "height": 7.5,
+        "color": "#FFFFFF",
+        "borderColor": "#000000",
+        "borderWidth": 0.4
+      },
+      {
+        "name": "zcv7_docTitle",
+        "type": "text",
+        "position": { "x": 16, "y": 67.5 },
+        "width": 183.9,
+        "height": 5.5,
+        "alignment": "center",
+        "fontSize": 10,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_institution",
+        "type": "text",
+        "position": { "x": 14, "y": 78 },
+        "width": 187.9,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_bodyParagraph",
+        "type": "text",
+        "position": { "x": 14, "y": 92 },
+        "width": 187.9,
+        "height": 19,
+        "alignment": "justify",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_itemClave",
+        "type": "text",
+        "position": { "x": 20, "y": 114 },
+        "width": 34,
+        "height": 14,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_itemDescription",
+        "type": "text",
+        "position": { "x": 56, "y": 114 },
+        "width": 145.9,
+        "height": 18,
+        "alignment": "justify",
+        "fontSize": 8.5,
+        "lineHeight": 1.3,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_itemsTable",
+        "type": "table",
+        "position": { "x": 14, "y": 135 },
+        "width": 187.9,
+        "height": 54,
+        "showHead": true,
+        "repeatHead": true,
+        "head": [
+          "Contrato",
+          "Orden de suministro",
+          "Orden de remisión",
+          "Lote",
+          "Fecha de\nfabricación",
+          "Fecha de\ncaducidad",
+          "Piezas"
+        ],
+        "headWidthPercentages": [15, 24, 15, 11, 12, 12, 11],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "center",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.2,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "center",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": {
+            "0": "center",
+            "1": "center",
+            "2": "center",
+            "3": "center",
+            "4": "center",
+            "5": "center",
+            "6": "center"
+          }
+        }
+      },
+      {
+        "name": "zcv7_addressHeaderBox",
+        "type": "rectangle",
+        "position": { "x": 14, "y": 194 },
+        "width": 187.9,
+        "height": 6.5,
+        "color": "#FFFFFF",
+        "borderColor": "#000000",
+        "borderWidth": 0.4
+      },
+      {
+        "name": "zcv7_addressHeader",
+        "type": "text",
+        "position": { "x": 16, "y": 195.2 },
+        "width": 183.9,
+        "height": 5,
+        "alignment": "center",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_addressLabels",
+        "type": "text",
+        "position": { "x": 14, "y": 202.5 },
+        "width": 42,
+        "height": 14,
+        "alignment": "left",
+        "fontSize": 8,
+        "lineHeight": 1.4,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_addressValues",
+        "type": "text",
+        "position": { "x": 56, "y": 202.5 },
+        "width": 145.9,
+        "height": 14,
+        "alignment": "left",
+        "fontSize": 8,
+        "lineHeight": 1.4,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_contactHeaderBox",
+        "type": "rectangle",
+        "position": { "x": 14, "y": 219 },
+        "width": 187.9,
+        "height": 6.5,
+        "color": "#FFFFFF",
+        "borderColor": "#000000",
+        "borderWidth": 0.4
+      },
+      {
+        "name": "zcv7_contactHeader",
+        "type": "text",
+        "position": { "x": 16, "y": 220.2 },
+        "width": 183.9,
+        "height": 5,
+        "alignment": "center",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_contactLabels",
+        "type": "text",
+        "position": { "x": 14, "y": 227.5 },
+        "width": 42,
+        "height": 12,
+        "alignment": "left",
+        "fontSize": 8,
+        "lineHeight": 1.4,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_contactValues",
+        "type": "text",
+        "position": { "x": 56, "y": 227.5 },
+        "width": 145.9,
+        "height": 12,
+        "alignment": "left",
+        "fontSize": 8,
+        "lineHeight": 1.4,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_signatureAtte",
+        "type": "text",
+        "position": { "x": 58, "y": 241 },
+        "width": 100,
+        "height": 5.5,
+        "alignment": "center",
+        "fontSize": 9,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv7_signatureLine",
+        "type": "line",
+        "position": { "x": 68, "y": 251 },
+        "width": 80,
+        "height": 0.4,
+        "color": "#000000"
+      },
+      {
+        "name": "zcv7_signatureDetails",
+        "type": "text",
+        "position": { "x": 53, "y": 253 },
+        "width": 110,
+        "height": 11,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      }
+    ],
+    [
+      {
+        "name": "odl_deliveryNumber",
+        "type": "text",
+        "position": { "x": 34, "y": 36 },
+        "width": 55,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_docTitle",
+        "type": "text",
+        "position": { "x": 24, "y": 45 },
+        "width": 168,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_institution",
+        "type": "text",
+        "position": { "x": 30, "y": 55 },
+        "width": 158,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_bodyParagraph",
+        "type": "text",
+        "position": { "x": 34, "y": 71 },
+        "width": 152,
+        "height": 22,
+        "alignment": "justify",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_itemsTable",
+        "type": "table",
+        "position": { "x": 34, "y": 96 },
+        "width": 152,
+        "height": 52,
+        "showHead": false,
+        "head": ["", ""],
+        "headWidthPercentages": [28, 72],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 8,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2.5, "right": 2.5, "bottom": 2.5, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.3,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 8,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2.5, "right": 2.5, "bottom": 2.5, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.3,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "left", "1": "left" }
+        }
+      },
+      {
+        "name": "odl_addressIntro",
+        "type": "text",
+        "position": { "x": 34, "y": 156 },
+        "width": 152,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_infoLabels",
+        "type": "text",
+        "position": { "x": 34, "y": 168 },
+        "width": 42,
+        "height": 34,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.45,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_infoValues",
+        "type": "text",
+        "position": { "x": 76, "y": 168 },
+        "width": 110,
+        "height": 34,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.45,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "odl_signatureLine",
+        "type": "line",
+        "position": { "x": 72, "y": 224 },
+        "width": 72,
+        "height": 0.4,
+        "color": "#000000"
+      },
+      {
+        "name": "odl_signatureLabel",
+        "type": "text",
+        "position": { "x": 53, "y": 227 },
+        "width": 110,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 8.5,
+        "fontColor": "#000000"
+      }
+    ],
+    [
+      {
+        "name": "opl_placeAndDate",
+        "type": "text",
+        "position": { "x": 110, "y": 38 },
+        "width": 82,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_docTitle",
+        "type": "text",
+        "position": { "x": 24, "y": 52 },
+        "width": 168,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_recipient",
+        "type": "text",
+        "position": { "x": 24, "y": 61 },
+        "width": 168,
+        "height": 15,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_introParagraph",
+        "type": "text",
+        "position": { "x": 24, "y": 82 },
+        "width": 168,
+        "height": 16,
+        "alignment": "justify",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_tableTop",
+        "type": "table",
+        "position": { "x": 24, "y": 102 },
+        "width": 168,
+        "height": 21,
+        "showHead": false,
+        "head": ["", ""],
+        "headWidthPercentages": [22, 78],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "left", "1": "center" }
+        }
+      },
+      {
+        "name": "opl_tableMid1",
+        "type": "table",
+        "position": { "x": 24, "y": 123 },
+        "width": 168,
+        "height": 7,
+        "showHead": false,
+        "head": ["", "", "", ""],
+        "headWidthPercentages": [22, 28, 16, 34],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "left", "1": "center", "2": "left", "3": "center" }
+        }
+      },
+      {
+        "name": "opl_tableMid2",
+        "type": "table",
+        "position": { "x": 24, "y": 130 },
+        "width": 168,
+        "height": 14,
+        "showHead": false,
+        "head": ["", "", "", "", "", ""],
+        "headWidthPercentages": [22, 16, 20, 16, 12, 14],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2, "bottom": 2, "left": 2 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2, "bottom": 2, "left": 2 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": {
+            "0": "left",
+            "1": "center",
+            "2": "left",
+            "3": "center",
+            "4": "left",
+            "5": "center"
+          }
+        }
+      },
+      {
+        "name": "opl_tableBottom",
+        "type": "table",
+        "position": { "x": 24, "y": 144 },
+        "width": 168,
+        "height": 18,
+        "showHead": false,
+        "head": ["", ""],
+        "headWidthPercentages": [22, 78],
+        "tableStyles": { "borderWidth": 0.35, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.35, "right": 0.35, "bottom": 0.35, "left": 0.35 },
+          "padding": { "top": 2, "right": 2.5, "bottom": 2, "left": 2.5 },
+          "alignment": "left",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.25,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "left", "1": "center" }
+        }
+      },
+      {
+        "name": "opl_closingParagraph",
+        "type": "text",
+        "position": { "x": 24, "y": 170 },
+        "width": 168,
+        "height": 18,
+        "alignment": "justify",
+        "fontSize": 8.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_contactBlock",
+        "type": "text",
+        "position": { "x": 24, "y": 192 },
+        "width": 168,
+        "height": 24,
+        "alignment": "left",
+        "fontSize": 8.5,
+        "lineHeight": 1.45,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_signatureAtte",
+        "type": "text",
+        "position": { "x": 58, "y": 226 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "opl_signatureDetails",
+        "type": "text",
+        "position": { "x": 53, "y": 240 },
+        "width": 110,
+        "height": 12,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "lineHeight": 1.3,
+        "fontColor": "#000000"
+      }
+    ]
+  ]
+}

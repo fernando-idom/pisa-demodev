@@ -27,7 +27,11 @@ export class SapService {
     @Inject(DataStoreService) private readonly db: DataStoreService,
     @Optional() @Inject(RulesService) private readonly rulesService?: RulesService,
   ) {
-    const mode = (process.env.SAP_PROVIDER || 'mock').trim().toLowerCase();
+    const configuredMode = process.env.SAP_PROVIDER?.trim().toLowerCase();
+    if (process.env.K_SERVICE && !['mock', 'cpi', 'http'].includes(configuredMode ?? '')) {
+      throw new Error('SAP_PROVIDER must be explicitly set to mock, cpi or http when running on Cloud Run.');
+    }
+    const mode = configuredMode || 'mock';
     this.provider = mode === 'http' || mode === 'cpi' ? new CpiSapProvider() : new MockSapProvider();
   }
 
@@ -57,10 +61,11 @@ export class SapService {
       }
       const mapped = mapSapResponseToDelivery(raw);
 
-      // Siempre consultar direccion alterna fresca en DB aunque el crudo SAP venga de cache
+      // Siempre consultar direccion alterna y remision frescas en DB aunque el crudo SAP venga de cache
       const alternate = mapped.sapClientId
         ? await this.db.findAddressBySapClientId(mapped.sapClientId)
         : null;
+      const savedRemission = await this.db.findRemissionByDeliveryNumber(mapped.deliveryNumber);
 
       const availableDocuments = this.rulesService
         ? this.rulesService.resolveForClient(mapped.clientType).documents
@@ -72,6 +77,7 @@ export class SapService {
 
       return {
         ...mapped,
+        remissionNumber: savedRemission ?? mapped.remissionNumber,
         effectiveAddress: alternate ? alternate.overrideAddress : mapped.sapAddress,
         hasAlternateAddress: Boolean(alternate),
         availableDocuments,
@@ -82,6 +88,32 @@ export class SapService {
       }
       throw err;
     }
+  }
+
+  async setRemission(
+    deliveryNumber: string,
+    remissionNumber: string,
+    correlationId?: string,
+  ): Promise<NormalizedDelivery> {
+    const delivery = await this.getDelivery(deliveryNumber, correlationId);
+    const cleaned = remissionNumber.trim();
+    await this.db.upsertRemission(delivery.deliveryNumber, cleaned);
+    return {
+      ...delivery,
+      remissionNumber: cleaned,
+    };
+  }
+
+  async deleteRemission(
+    deliveryNumber: string,
+    correlationId?: string,
+  ): Promise<NormalizedDelivery> {
+    const delivery = await this.getDelivery(deliveryNumber, correlationId);
+    await this.db.deleteRemission(delivery.deliveryNumber);
+    return {
+      ...delivery,
+      remissionNumber: undefined,
+    };
   }
 
   async lookupBatch(deliveryNumbers: string[], correlationId?: string): Promise<BatchLookupResponse> {

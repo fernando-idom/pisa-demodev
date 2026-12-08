@@ -10,8 +10,8 @@ import type {
 import { PisaHexMark } from './components/PisaLogo';
 import { Breadcrumb } from './components/ui/breadcrumb';
 import { Skeleton } from './components/ui/skeleton';
-import { StatusBadge, StatusHex } from './components/ui/status-hex';
-import { api, getStoredToken, registerUnauthorizedHandler, setStoredToken } from './lib/api';
+import { StatusBadge } from './components/ui/status-hex';
+import { api, ApiError, getStoredToken, registerUnauthorizedHandler, setStoredToken, TOKEN_KEY } from './lib/api';
 import { LoginPage } from './pages/LoginPage';
 import { MaintenancePage } from './pages/MaintenancePage';
 import { PrintDeliveryPage } from './pages/PrintDeliveryPage';
@@ -21,6 +21,7 @@ type HealthStatus = 'loading' | 'ok' | 'offline';
 
 const QUEUE_KEY = 'pisa_queue_numbers';
 const SELECTED_KEY = 'pisa_selected_numbers';
+const PRINTED_KEY = 'pisa_printed_numbers';
 const RECENT_KEY = 'pisa_recent_deliveries';
 const SESSION_EXPIRED_MSG = 'Tu sesión expiró. Inicia sesión de nuevo para continuar.';
 
@@ -49,6 +50,7 @@ function clearSessionQueue(): void {
   try {
     sessionStorage.removeItem(QUEUE_KEY);
     sessionStorage.removeItem(SELECTED_KEY);
+    sessionStorage.removeItem(PRINTED_KEY);
     sessionStorage.removeItem(RECENT_KEY);
   } catch {
     // Ignore storage errors
@@ -73,7 +75,9 @@ export function App() {
 
   const [deliveries, setDeliveries] = useState<NormalizedDelivery[]>([]);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(readSessionList(SELECTED_KEY)));
-  const [printedNumbers, setPrintedNumbers] = useState<Set<string>>(() => new Set());
+  const [printedNumbers, setPrintedNumbers] = useState<Set<string>>(
+    () => new Set(readSessionList(PRINTED_KEY)),
+  );
   const [recentDeliveries, setRecentDeliveries] = useState<string[]>(() => readSessionList(RECENT_KEY));
 
   // Keep sessionStorage queued numbers intact until login re-hydration completes or user edits queue
@@ -98,29 +102,83 @@ export function App() {
     }
   }, []);
 
+  const resetClientSession = useCallback((message: string | null) => {
+    queueHydratedRef.current = false;
+    clearSessionQueue();
+    setUser(null);
+    setActiveShift(null);
+    setSessionMessage(message);
+    setDeliveries([]);
+    setSelected(new Set());
+    setPrintedNumbers(new Set());
+    setRecentDeliveries([]);
+  }, []);
+
   useEffect(() => {
     void refreshHealth();
 
     registerUnauthorizedHandler(() => {
-      queueHydratedRef.current = false;
-      setUser(null);
-      setActiveShift(null);
-      setSessionMessage(SESSION_EXPIRED_MSG);
+      resetClientSession(SESSION_EXPIRED_MSG);
     });
 
+    let syncSeq = 0;
+    // Sync logout or account switches performed in another same-origin tab.
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== TOKEN_KEY && e.key !== null) return;
+      const seq = ++syncSeq;
+      resetClientSession(null);
+      if (!e.newValue) {
+        setCheckingSession(false);
+        return;
+      }
+      setCheckingSession(true);
+      api
+        .me()
+        .then((u) => {
+          if (syncSeq === seq) setUser(u);
+        })
+        .catch((err) => {
+          if (syncSeq === seq && !(err instanceof ApiError && err.status === 401)) {
+            resetClientSession(null);
+          }
+        })
+        .finally(() => {
+          if (syncSeq === seq) setCheckingSession(false);
+        });
+    };
+    window.addEventListener('storage', onStorage);
+
+    const cleanup = () => {
+      syncSeq += 1;
+      window.removeEventListener('storage', onStorage);
+      registerUnauthorizedHandler(null);
+    };
+
     if (!getStoredToken()) {
+      resetClientSession(null);
       setCheckingSession(false);
-      return () => registerUnauthorizedHandler(null);
+      return cleanup;
     }
 
+    const initSeq = ++syncSeq;
     api
       .me()
-      .then((u) => setUser(u))
-      .catch(() => setStoredToken(null))
-      .finally(() => setCheckingSession(false));
+      .then((u) => {
+        if (syncSeq === initSeq) setUser(u);
+      })
+      .catch((err) => {
+        if (syncSeq !== initSeq) return;
+        setStoredToken(null);
+        if (!(err instanceof ApiError && err.status === 401)) {
+          resetClientSession(null);
+        }
+      })
+      .finally(() => {
+        if (syncSeq === initSeq) setCheckingSession(false);
+      });
 
-    return () => registerUnauthorizedHandler(null);
-  }, [refreshHealth]);
+    return cleanup;
+  }, [refreshHealth, resetClientSession]);
 
   useEffect(() => {
     if (!user) return;
@@ -180,6 +238,11 @@ export function App() {
     if (!user || !queueHydratedRef.current) return;
     writeSessionList(SELECTED_KEY, Array.from(selected));
   }, [user, selected]);
+
+  useEffect(() => {
+    if (!user || !queueHydratedRef.current) return;
+    writeSessionList(PRINTED_KEY, Array.from(printedNumbers));
+  }, [user, printedNumbers]);
 
   useEffect(() => {
     if (!user) return;
@@ -247,16 +310,8 @@ export function App() {
   }
 
   function handleLogout() {
-    queueHydratedRef.current = false;
     setStoredToken(null);
-    clearSessionQueue();
-    setUser(null);
-    setActiveShift(null);
-    setSessionMessage(null);
-    setDeliveries([]);
-    setSelected(new Set());
-    setPrintedNumbers(new Set());
-    setRecentDeliveries([]);
+    resetClientSession(null);
   }
 
   if (checkingSession) {
@@ -367,13 +422,12 @@ export function App() {
             type="button"
             onClick={() => setSection('print')}
             aria-current={section === 'print' ? 'page' : undefined}
-            className={`flex items-center gap-2 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left shrink-0 transition-colors cursor-pointer ${
+            className={`flex items-center gap-2.5 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left shrink-0 transition-colors cursor-pointer ${
               section === 'print'
                 ? 'bg-sidebar-active text-sidebar-foreground ring-1 ring-white/20'
                 : 'text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground'
             }`}
           >
-            <StatusHex tone={section === 'print' ? 'warning' : 'inactive'} />
             <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Imprimir entrega</span>
           </button>
@@ -382,13 +436,12 @@ export function App() {
             type="button"
             onClick={() => setSection('maintenance')}
             aria-current={section === 'maintenance' ? 'page' : undefined}
-            className={`flex items-center gap-2 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left leading-snug shrink-0 transition-colors cursor-pointer ${
+            className={`flex items-center gap-2.5 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left leading-snug shrink-0 transition-colors cursor-pointer ${
               section === 'maintenance'
                 ? 'bg-sidebar-active text-sidebar-foreground ring-1 ring-white/20'
                 : 'text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground'
             }`}
           >
-            <StatusHex tone={section === 'maintenance' ? 'warning' : 'inactive'} />
             <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Tablas de mantenimiento</span>
           </button>
@@ -423,7 +476,7 @@ export function App() {
       {/* Contenido principal */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="bg-card border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5" aria-live="polite">
             <Breadcrumb
               items={[
                 { label: section === 'print' ? 'Operación' : 'Configuración' },

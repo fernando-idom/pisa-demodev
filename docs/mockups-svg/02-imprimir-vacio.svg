@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" id="02-imprimir-vacio">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="900" fill="#F4F6FA"/>
+  <g id="Sidebar">
+    <rect x="0" y="0" width="228" height="900" fill="#0B2453"/>
+    <g transform="translate(20,20) scale(0.7778)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#3D6FD1" stroke="#93C5FD" stroke-width="1.1"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="60" y="32" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Gestor de documentos</text>
+    <text x="60" y="48" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">PiSA Texcoco</text>
+    <line x1="0" y1="68" x2="228" y2="68" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    <rect x="12" y="81" width="204" height="44" rx="8" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <g transform="translate(24,98) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+    <g transform="translate(42,95) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></g>
+    <text x="66" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="500" fill="#FFFFFF" text-anchor="start">Imprimir entrega</text>
+    
+    <g transform="translate(24,148) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+    <g transform="translate(42,145) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></g>
+    <text x="66" y="158" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#C2D4F8" text-anchor="start">Tablas de mantenimiento</text>
+    <line x1="0" y1="835" x2="228" y2="835" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    <circle cx="32" cy="868" r="18" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <text x="32" y="872" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">LM</text>
+    <text x="60" y="864" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Laura Méndez</text>
+    <text x="60" y="880" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">operador</text>
+    <g transform="translate(196,860) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></g>
+  </g>
+  <g id="TopHeader">
+    <rect x="228" y="0" width="1212" height="48" fill="#FFFFFF"/>
+    <line x1="228" y1="48" x2="1440" y2="48" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="252" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Operación</text>
+    <g transform="translate(325,17) scale(0.5833)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+    <text x="347" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start">Imprimir entrega</text>
+    <g>
+      <rect x="479" y="12" width="124" height="24" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+      <g transform="translate(489,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+      <text x="504" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#8A4700" text-anchor="start">Modo de prueba</text>
+    </g>
+    
+    <g>
+      <rect x="908" y="12" width="240" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(918,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="933" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">Turno Matutino (06:00 - 14:00 hrs)</text>
+    </g>
+    <rect x="1158" y="12" width="258" height="24" rx="12" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="1170" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">Firma en actas:</text>
+    <text x="1256" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">Lic. Ana Torres Villalobos</text>
+  </g>
+
+  <g id="PageHeading">
+    <text x="260" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F1B2D" text-anchor="start">Imprimir entrega</text>
+    <text x="260" y="132" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Escanea o captura uno o varios números de entrega de SAP (PiSA Texcoco · IMSS / Bienestar).</text>
+  </g>
+
+  <g id="ScannerCard" filter="url(#shadow-card)">
+    <rect x="260" y="156" width="1148" height="214" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <rect x="280" y="176" width="936" height="52" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    <g transform="translate(294,192) scale(0.8333)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></g>
+    <text x="326" y="207" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start">Escanea o escribe el número de entrega (puedes pegar varios)…</text>
+    <rect x="1152" y="190" width="48" height="24" rx="4" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="1176" y="206" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#55617A" text-anchor="middle">Enter</text>
+    <g>
+    <rect x="1228" y="176" width="164" height="52" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    
+    <text x="1310" y="207" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="middle">Agregar entrega</text>
+  </g>
+
+    <text x="280" y="266" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Entregas de prueba:</text>
+    <g>
+      <rect x="280" y="282" width="258" height="34" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="292" y="303" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">0080412377 (IMSS · Dir. alterna)</text>
+    </g><g>
+      <rect x="546" y="282" width="236" height="34" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="558" y="303" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">0080412380 (IMSS · Oriente)</text>
+    </g><g>
+      <rect x="790" y="282" width="282" height="34" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="802" y="303" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">0080412401 (Bienestar · Dir. alterna)</text>
+    </g><g>
+      <rect x="1080" y="282" width="258" height="34" rx="8" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="1092" y="303" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">0080412405 (Bienestar · Texcoco)</text>
+    </g>
+  </g>
+
+  <g id="EmptyStateCard" filter="url(#shadow-card)">
+    <rect x="260" y="390" width="1148" height="254" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <g transform="translate(814,434) scale(1.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></g>
+    <text x="834" y="502" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="17" font-weight="700" fill="#0F1B2D" text-anchor="middle">Sin entregas en la lista</text>
+    <text x="834" y="526" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="middle"><tspan x="834" dy="0">Agrega una entrega para revisar sus partidas y formatos individuales, o</tspan><tspan x="834" dy="19">carga varias para imprimir el paquete completo en orden por entrega.</tspan></text>
+    <line x1="300" y1="576" x2="1368" y2="576" stroke="#DAE1EC" stroke-width="1"/>
+
+    <g id="KeyboardShortcuts">
+      <text x="530" y="614" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">Atajos de teclado:</text>
+      <rect x="650" y="598" width="28" height="22" rx="4" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="664" y="613" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="middle">F2</text>
+      <text x="686" y="614" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Enfocar escáner</text>
+      <rect x="804" y="598" width="72" height="22" rx="4" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="840" y="613" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="middle">Ctrl + P</text>
+      <text x="884" y="614" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Imprimir seleccionadas</text>
+      <rect x="1032" y="598" width="34" height="22" rx="4" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+      <text x="1049" y="613" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="middle">Esc</text>
+      <text x="1074" y="614" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#55617A" text-anchor="start">Limpiar entrada</text>
+    </g>
+  </g>
+</svg>

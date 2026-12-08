@@ -53,7 +53,11 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
 
   constructor() {
     const dbUrl = process.env.DATABASE_URL || 'file:./data/pisa.sqlite';
-    this.engine = /^postgres(ql)?:\/\//i.test(dbUrl) ? 'postgres' : 'sqlite';
+    const isPostgres = /^postgres(ql)?:\/\//i.test(dbUrl);
+    if (process.env.K_SERVICE && !isPostgres) {
+      throw new Error('DATABASE_URL must be a PostgreSQL connection URL when running on Cloud Run.');
+    }
+    this.engine = isPostgres ? 'postgres' : 'sqlite';
   }
 
   async onModuleInit(): Promise<void> {
@@ -120,6 +124,11 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
         pdf_sha256 TEXT NOT NULL,
         status TEXT NOT NULL,
         created_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS delivery_remissions (
+        delivery_number TEXT PRIMARY KEY,
+        remission_number TEXT NOT NULL,
+        updated_at TEXT NOT NULL
       );
     `);
   }
@@ -497,6 +506,60 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
       status: String(row.status),
       createdAt: String(row.created_at),
     }));
+  }
+
+  // --- Delivery Remissions ---
+  async findRemissionByDeliveryNumber(deliveryNumber: string): Promise<string | null> {
+    if (this.engine === 'postgres') {
+      const r = await this.prisma.deliveryRemission.findUnique({ where: { deliveryNumber } });
+      return r ? String(r.remissionNumber) : null;
+    }
+    const row = this.sqlite!
+      .prepare('SELECT remission_number FROM delivery_remissions WHERE delivery_number = ?')
+      .get(deliveryNumber);
+    return row ? String(row.remission_number) : null;
+  }
+
+  async upsertRemission(
+    deliveryNumber: string,
+    remissionNumber: string,
+  ): Promise<{ deliveryNumber: string; remissionNumber: string; updatedAt: string }> {
+    if (this.engine === 'postgres') {
+      const r = await this.prisma.deliveryRemission.upsert({
+        where: { deliveryNumber },
+        create: { deliveryNumber, remissionNumber },
+        update: { remissionNumber },
+      });
+      return {
+        deliveryNumber: String(r.deliveryNumber),
+        remissionNumber: String(r.remissionNumber),
+        updatedAt: r.updatedAt.toISOString(),
+      };
+    }
+    const now = new Date().toISOString();
+    this.sqlite!
+      .prepare(
+        `INSERT INTO delivery_remissions (delivery_number, remission_number, updated_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(delivery_number) DO UPDATE SET
+           remission_number = excluded.remission_number,
+           updated_at = excluded.updated_at`,
+      )
+      .run(deliveryNumber, remissionNumber, now);
+    return { deliveryNumber, remissionNumber, updatedAt: now };
+  }
+
+  async deleteRemission(deliveryNumber: string): Promise<boolean> {
+    if (this.engine === 'postgres') {
+      const res = await this.prisma.deliveryRemission.deleteMany({ where: { deliveryNumber } });
+      return res.count > 0;
+    }
+    const existing = this.sqlite!
+      .prepare('SELECT delivery_number FROM delivery_remissions WHERE delivery_number = ?')
+      .get(deliveryNumber);
+    if (!existing) return false;
+    this.sqlite!.prepare('DELETE FROM delivery_remissions WHERE delivery_number = ?').run(deliveryNumber);
+    return true;
   }
 
   private parseJsonArray(raw: unknown): string[] {

@@ -28,6 +28,14 @@ export class PrintService {
     @Inject(DataStoreService) private readonly db: DataStoreService,
   ) {}
 
+  private assertPrintable(delivery: NormalizedDelivery): void {
+    if (delivery.clientType === 'BIENESTAR' && !delivery.remissionNumber?.trim()) {
+      throw new BadRequestException(
+        `Captura la orden de remisión de la entrega ${delivery.deliveryNumber} antes de imprimir.`,
+      );
+    }
+  }
+
   private async renderTemplate(
     delivery: NormalizedDelivery,
     templateId: DocumentTemplateId,
@@ -48,6 +56,7 @@ export class PrintService {
     userId: string,
   ): Promise<GeneratedPdfResult> {
     const delivery = await this.sapService.getDelivery(deliveryNumber);
+    this.assertPrintable(delivery);
     const allowed = delivery.availableDocuments.some((d) => d.id === templateId);
     if (!allowed) {
       throw new BadRequestException(
@@ -93,6 +102,7 @@ export class PrintService {
 
     for (const deliveryNum of orderedUnique) {
       const delivery = await this.sapService.getDelivery(deliveryNum);
+      this.assertPrintable(delivery);
       clientTypes.push(delivery.clientType);
 
       for (const doc of delivery.availableDocuments) {

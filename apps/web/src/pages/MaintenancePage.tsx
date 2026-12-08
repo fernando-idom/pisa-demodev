@@ -414,6 +414,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
                                   size="icon"
                                   onClick={() => openEditAddress(addr)}
                                   aria-label={`Editar ${addr.hospitalName}`}
+                                  title={`Editar ${addr.hospitalName}`}
                                   className="hover:text-primary hover:bg-accent"
                                 >
                                   <Pencil className="w-4 h-4" aria-hidden="true" />
@@ -423,6 +424,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
                                   size="icon"
                                   onClick={() => requestDeleteAddress(addr)}
                                   aria-label={`Eliminar ${addr.hospitalName}`}
+                                  title={`Eliminar ${addr.hospitalName}`}
                                   className="hover:text-destructive hover:bg-destructive-subtle"
                                 >
                                   <Trash2 className="w-4 h-4" aria-hidden="true" />

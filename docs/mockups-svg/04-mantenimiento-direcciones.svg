@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" id="04-mantenimiento-direcciones">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="900" fill="#F4F6FA"/>
+  <g id="Sidebar">
+    <rect x="0" y="0" width="228" height="900" fill="#0B2453"/>
+    <g transform="translate(20,20) scale(0.7778)">
+    <polygon points="18,3 25,7 25,15 18,19 11,15 11,7" fill="#3D6FD1" stroke="#93C5FD" stroke-width="1.1"/>
+    <polygon points="10,16 17,20 17,28 10,32 3,28 3,20" fill="#D52B1E"/>
+    <polygon points="26,16 33,20 33,28 26,32 19,28 19,20" fill="#F28C00"/>
+  </g>
+    <text x="60" y="32" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Gestor de documentos</text>
+    <text x="60" y="48" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">PiSA Texcoco</text>
+    <line x1="0" y1="68" x2="228" y2="68" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    
+    <g transform="translate(24,98) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#55617A"/>
+  </g>
+    <g transform="translate(42,95) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></g>
+    <text x="66" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="500" fill="#C2D4F8" text-anchor="start">Imprimir entrega</text>
+    <rect x="12" y="131" width="204" height="44" rx="8" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <g transform="translate(24,148) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#F28C00"/>
+  </g>
+    <g transform="translate(42,145) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></g>
+    <text x="66" y="158" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#FFFFFF" text-anchor="start">Tablas de mantenimiento</text>
+    <line x1="0" y1="835" x2="228" y2="835" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="1"/>
+    <circle cx="32" cy="868" r="18" fill="#163570" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"/>
+    <text x="32" y="872" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">LM</text>
+    <text x="60" y="864" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="start">Laura Méndez</text>
+    <text x="60" y="880" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#C2D4F8" text-anchor="start">operador</text>
+    <g transform="translate(196,860) scale(0.6667)" fill="none" stroke="#C2D4F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></g>
+  </g>
+  <g id="TopHeader">
+    <rect x="228" y="0" width="1212" height="48" fill="#FFFFFF"/>
+    <line x1="228" y1="48" x2="1440" y2="48" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="252" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Configuración</text>
+    <g transform="translate(354,17) scale(0.5833)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+    <text x="376" y="29" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start">Tablas de mantenimiento</text>
+    <g>
+      <rect x="560" y="12" width="124" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(570,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="585" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">SAP conectado</text>
+    </g>
+    
+    <g>
+      <rect x="908" y="12" width="240" height="24" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+      <g transform="translate(918,19) scale(0.6250)">
+    <polygon points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5" fill="#1C7A4C"/>
+  </g>
+      <text x="933" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#065F46" text-anchor="start">Turno Matutino (06:00 - 14:00 hrs)</text>
+    </g>
+    <rect x="1158" y="12" width="258" height="24" rx="12" fill="#E8EDF6" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="1170" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="400" fill="#0F1B2D" text-anchor="start">Firma en actas:</text>
+    <text x="1256" y="28" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F1B2D" text-anchor="start">Lic. Ana Torres Villalobos</text>
+  </g>
+
+  <g id="PageHeading">
+    <text x="260" y="108" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="28" font-weight="700" fill="#0F1B2D" text-anchor="start">Tablas de mantenimiento</text>
+    <text x="260" y="132" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Sustituye domicilios de entrega SAP y define el representante legal por turno activo (PiSA Texcoco).</text>
+  </g>
+
+  <g id="TabsBar">
+    <line x1="260" y1="196" x2="1408" y2="196" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="276" y="180" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#103D8F" text-anchor="start">Direcciones alternas (2)</text>
+    <rect x="260" y="193" width="184" height="3" fill="#103D8F"/>
+    <text x="476" y="180" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#55617A" text-anchor="start">Representantes por turno (3)</text>
+  </g>
+
+  <text x="260" y="228" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="400" fill="#55617A" text-anchor="start">Cuando una entrega de SAP coincida con el ID de cliente, el documento imprimirá la dirección real vigente.</text>
+
+  <g id="Toolbar">
+    <rect x="260" y="250" width="448" height="44" rx="8" fill="#FFFFFF" stroke="#7A869A" stroke-width="1"/>
+    <g transform="translate(274,264) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+    <text x="300" y="277" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="400" fill="#55617A" text-anchor="start">Buscar por clave SAP, hospital o dirección…</text>
+    <g>
+    <rect x="1224" y="250" width="184" height="44" rx="8" fill="#103D8F"/>
+    
+    <text x="1316" y="277" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">+ Nueva dirección</text>
+  </g>
+  </g>
+
+  <g id="AddressesTable" filter="url(#shadow-card)">
+    <rect x="260" y="314" width="1148" height="236" rx="12" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <rect x="260" y="314" width="1148" height="44" fill="#F8FAFD" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="276" y="340" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">ID / CLIENTE SAP</text>
+    <text x="404" y="340" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">HOSPITAL / UNIDAD MÉDICA</text>
+    <text x="668" y="340" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">DIRECCIÓN ORIGINAL SAP</text>
+    <text x="968" y="340" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="start">DIRECCIÓN REAL DE ENTREGA (VIGENTE)</text>
+    <text x="1392" y="340" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="12" font-weight="600" fill="#55617A" text-anchor="end">ACCIONES</text>
+
+    <g>
+    <rect x="260" y="358" width="1148" height="96" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="276" y="394" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="start">0001004290</text>
+    <text x="404" y="390" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start"><tspan x="404" dy="0">HOSPITAL GENERAL REGIONAL</tspan><tspan x="404" dy="18">NO. 196 IMSS ECATEPEC</tspan></text>
+    <text x="668" y="390" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" fill="#55617A" text-decoration="line-through"><tspan x="668" dy="0">Av. Central S/N, Ecatepec de</tspan><tspan x="668" dy="18">Morelos, Edo. de México (SAP)</tspan></text>
+    <text x="968" y="386" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#0F1B2D" text-anchor="start"><tspan x="968" dy="0">Av. Central Carlos Hank González Km 12.5,</tspan><tspan x="968" dy="18">Puerta 3 Andén Farmacia, CP 55100,</tspan><tspan x="968" dy="18">Ecatepec de Morelos, Edo. de México</tspan></text>
+    <g transform="translate(1336,398) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g>
+    <g transform="translate(1372,398) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+  </g>
+    <g>
+    <rect x="260" y="454" width="1148" height="96" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+    <text x="276" y="490" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="14" font-weight="600" fill="#0F1B2D" text-anchor="start">0001005102</text>
+    <text x="404" y="486" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F1B2D" text-anchor="start"><tspan x="404" dy="0">ALMACÉN ESTATAL</tspan><tspan x="404" dy="18">IMSS-BIENESTAR ESTADO DE</tspan><tspan x="404" dy="18">MÉXICO</tspan></text>
+    <text x="668" y="486" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" fill="#55617A" text-decoration="line-through"><tspan x="668" dy="0">Carretera Toluca-México Km 42,</tspan><tspan x="668" dy="18">Lerma, Edo. de México (SAP)</tspan></text>
+    <text x="968" y="482" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="13" font-weight="500" fill="#0F1B2D" text-anchor="start"><tspan x="968" dy="0">Parque Industrial Toluca 2000, Nave 7B</tspan><tspan x="968" dy="18">Recepción Insumos Médicos, CP 50233,</tspan><tspan x="968" dy="18">Toluca, Edo. de México</tspan></text>
+    <g transform="translate(1336,494) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></g>
+    <g transform="translate(1372,494) scale(0.6667)" fill="none" stroke="#55617A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></g>
+  </g>
+  </g>
+</svg>

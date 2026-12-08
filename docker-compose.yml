@@ -14,6 +14,18 @@ services:
       timeout: 5s
       retries: 10
 
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: migrate
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-pisa}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-pisa_print}?schema=public
+
   api:
     build:
       context: .
@@ -22,6 +34,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-pisa}:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-pisa_print}?schema=public
@@ -38,11 +52,17 @@ services:
       SAP_AUTH_PASSWORD: ${SAP_AUTH_PASSWORD:-}
       SAP_API_KEY_HEADER: ${SAP_API_KEY_HEADER:-x-api-key}
       SAP_TIMEOUT_MS: ${SAP_TIMEOUT_MS:-10000}
+      SAP_MAX_RETRIES: ${SAP_MAX_RETRIES:-2}
+      SAP_CACHE_TTL_MS: ${SAP_CACHE_TTL_MS:-30000}
+      EMISSION_PLACE: ${EMISSION_PLACE:-}
+      REPRESENTATIVE_PHONE: ${REPRESENTATIVE_PHONE:-}
+      REPRESENTATIVE_EMAIL: ${REPRESENTATIVE_EMAIL:-}
 
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      target: local
     restart: unless-stopped
     depends_on:
       - api

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" id="14-documentos-pdf-imss-bienestar">
+  <defs>
+    <filter id="shadow-card" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0F1B2D" flood-opacity="0.06"/>
+    </filter>
+    <filter id="shadow-sticky" x="-5%" y="-10%" width="110%" height="125%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F1B2D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="shadow-dialog" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0B2453" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="960" fill="#E8EDF6"/>
+  <text x="84" y="54" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F1B2D" text-anchor="start">Plantillas PDF oficiales generadas con pdfme (tamaño Carta 215.9 × 279.4 mm)</text>
+  <g id="PdfImssActa" filter="url(#shadow-sticky)">
+      <rect x="84" y="84" width="612" height="792" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <rect x="124" y="118" width="532" height="5" fill="#103D8F"/>
+
+      <text x="124" y="142" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F1B2D" text-anchor="start">PiSA Farmacéutica</text>
+      <text x="124" y="158" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="400" fill="#55617A" text-anchor="start">Planta origen: PiSA Texcoco</text>
+
+      <text x="656" y="140" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#55617A" text-anchor="end">Entrega SAP: 0080412377</text>
+      <text x="656" y="155" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="end">Fecha: 2026-11-19 · Plantilla: v1.0</text>
+
+      <text x="390" y="196" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="16" font-weight="700" fill="#103D8F" text-anchor="middle">ACTA DE ENTREGA-RECEPCIÓN IMSS</text>
+
+      <g id="PdfImssActa-Meta">
+        <text x="124" y="224" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F1B2D" text-anchor="start">Cliente: IMSS</text>
+        <text x="124" y="241" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start"><tspan x="124" dy="0">Unidad / Destino: HOSPITAL GENERAL REGIONAL</tspan><tspan x="124" dy="14">NO. 196 IMSS ECATEPEC</tspan></text>
+        <text x="124" y="272" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="124" dy="0">Domicilio de entrega: Av. Central Carlos Hank</tspan><tspan x="124" dy="14">González Km 12.5, Puerta 3 Andén Farmacia,</tspan><tspan x="124" dy="14">Ecatepec (Domicilio alterno)</tspan></text>
+
+        <text x="446" y="224" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">Pedido SAP: 4500910001</text>
+        <text x="446" y="241" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Contrato: IMSS-LIC-2026-0418</text>
+        <text x="446" y="258" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">Turno: Turno Matutino (06:00 - 14:00)</text>
+      </g>
+
+      <text x="124" y="322" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#0F1B2D" text-anchor="start"><tspan x="124" dy="0">Por medio de la presente, PiSA Farmacéutica (PiSA Texcoco), por conducto de su</tspan><tspan x="124" dy="15">representante legal en turno, hace entrega formal a IMSS de los insumos amparados</tspan><tspan x="124" dy="15">en el contrato IMSS-LIC-2026-0418, conforme al siguiente detalle:</tspan></text>
+
+      <g id="PdfImssActa-Table">
+        <rect x="124" y="396" width="532" height="26" fill="#103D8F"/>
+        <text x="130" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Clave</text>
+        <text x="226" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Descripción</text>
+        <text x="436" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Lote</text>
+        <text x="504" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Caducidad</text>
+        <text x="608" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="end">Cantidad</text>
+        <text x="636" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">Unidad</text>
+        <rect x="124" y="422" width="532" height="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="130" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.0104</text>
+        <text x="226" y="442" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Paracetamol 500 mg, caja c/10 tabs</text>
+        <text x="436" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">L24K118</text>
+        <text x="504" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/03/2028</text>
+        <text x="608" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">1,200</text>
+        <text x="636" y="442" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">CAJ</text>
+<rect x="124" y="454" width="532" height="32" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="130" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.3610</text>
+        <text x="226" y="474" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Solución glucosada 5%, env. 1000 ml</text>
+        <text x="436" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">S25B042</text>
+        <text x="504" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/09/2027</text>
+        <text x="608" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">640</text>
+        <text x="636" y="474" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">ENV</text>
+<rect x="124" y="486" width="532" height="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="130" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.2304</text>
+        <text x="226" y="506" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Ceftriaxona 1 g, solución inyectable</text>
+        <text x="436" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">C25A207</text>
+        <text x="504" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/01/2028</text>
+        <text x="608" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">300</text>
+        <text x="636" y="506" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">ENV</text>
+      </g>
+
+      <text x="124" y="688" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="124" dy="0">Los bienes se entregan en condiciones óptimas de empaque y caducidad conforme a la</tspan><tspan x="124" dy="14">normativa aplicable. Sello operativo: PISA-TXC-MAT-771.</tspan></text>
+
+      <line x1="146" y1="770" x2="356" y2="770" stroke="#0F1B2D" stroke-width="1"/>
+      <text x="251" y="788" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F1B2D" text-anchor="middle">Lic. Ana Torres Villalobos</text>
+      <text x="251" y="803" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">Apoderada Legal · PiSA Texcoco</text>
+      <text x="251" y="818" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#55617A" text-anchor="middle">Escritura Pública No. 48,215 ante Notario 12</text>
+
+      <line x1="424" y1="770" x2="634" y2="770" stroke="#0F1B2D" stroke-width="1"/>
+      <text x="529" y="788" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F1B2D" text-anchor="middle">Nombre, cargo y firma</text>
+      <text x="529" y="803" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">Recibe por IMSS</text>
+    </g>
+  <g id="PdfBienestarLotes" filter="url(#shadow-sticky)">
+      <rect x="744" y="84" width="612" height="792" fill="#FFFFFF" stroke="#DAE1EC" stroke-width="1"/>
+      <rect x="784" y="118" width="532" height="5" fill="#1C7A4C"/>
+
+      <text x="784" y="142" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F1B2D" text-anchor="start">PiSA Farmacéutica</text>
+      <text x="784" y="158" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="400" fill="#55617A" text-anchor="start">Planta origen: PiSA Texcoco</text>
+
+      <text x="1316" y="140" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="11" font-weight="600" fill="#55617A" text-anchor="end">Entrega SAP: 0080412401</text>
+      <text x="1316" y="155" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="end">Fecha: 2026-11-19 · Plantilla: v1.0</text>
+
+      <text x="1050" y="196" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="16" font-weight="700" fill="#1C7A4C" text-anchor="middle">RELACIÓN DE LOTES IMSS-BIENESTAR</text>
+
+      <g id="PdfBienestarLotes-Meta">
+        <text x="784" y="224" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F1B2D" text-anchor="start">Cliente: IMSS-Bienestar</text>
+        <text x="784" y="241" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start"><tspan x="784" dy="0">Unidad / Destino: ALMACÉN ESTATAL</tspan><tspan x="784" dy="14">IMSS-BIENESTAR ESTADO DE MÉXICO</tspan></text>
+        <text x="784" y="272" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="784" dy="0">Domicilio de entrega: Parque Industrial Toluca</tspan><tspan x="784" dy="14">2000, Nave 7B Recepción Insumos Médicos, Toluca</tspan><tspan x="784" dy="14">(Domicilio alterno)</tspan></text>
+
+        <text x="1106" y="224" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">Pedido SAP: 4500920110</text>
+        <text x="1106" y="241" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Contrato: BIENESTAR-CON-2026-118</text>
+        <text x="1106" y="258" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">Turno: Turno Matutino (06:00 - 14:00)</text>
+      </g>
+
+      <text x="784" y="322" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#0F1B2D" text-anchor="start"><tspan x="784" dy="0">Se relaciona el detalle de partidas, lotes y fechas de caducidad normalizadas</tspan><tspan x="784" dy="15">correspondientes a la entrega 0080412401, emitida desde PiSA Texcoco (3 partidas,</tspan><tspan x="784" dy="15">4,750 unidades totales):</tspan></text>
+
+      <g id="PdfBienestarLotes-Table">
+        <rect x="784" y="396" width="532" height="26" fill="#1C7A4C"/>
+        <text x="790" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Clave</text>
+        <text x="886" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Descripción del insumo</text>
+        <text x="1096" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Lote</text>
+        <text x="1164" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="start">Caducidad</text>
+        <text x="1268" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="end">Cant.</text>
+        <text x="1296" y="413" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">U.M.</text>
+        <rect x="784" y="422" width="532" height="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="790" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.3614</text>
+        <text x="886" y="442" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Solución Hartmann (Ringer Lact.) 1L</text>
+        <text x="1096" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">H26E301</text>
+        <text x="1164" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/05/2028</text>
+        <text x="1268" y="442" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">1,800</text>
+        <text x="1296" y="442" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">ENV</text>
+<rect x="784" y="454" width="532" height="32" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="790" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.1931</text>
+        <text x="886" y="474" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Ampicilina 500 mg, sol. inyectable</text>
+        <text x="1096" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">A26F112</text>
+        <text x="1164" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/10/2027</text>
+        <text x="1268" y="474" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">950</text>
+        <text x="1296" y="474" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">ENV</text>
+<rect x="784" y="486" width="532" height="32" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.6"/>
+        <text x="790" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="start">010.000.0104</text>
+        <text x="886" y="506" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">Paracetamol 500 mg, caja c/10 tabs</text>
+        <text x="1096" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#0F1B2D" text-anchor="start">L24K118</text>
+        <text x="1164" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="400" fill="#55617A" text-anchor="start">01/03/2028</text>
+        <text x="1268" y="506" font-family="Atkinson Hyperlegible Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#0F1B2D" text-anchor="end">2,000</text>
+        <text x="1296" y="506" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">CAJ</text>
+      </g>
+
+      <text x="784" y="688" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="start"><tspan x="784" dy="0">Los bienes se entregan en condiciones óptimas de empaque y caducidad conforme a la</tspan><tspan x="784" dy="14">normativa aplicable. Sello operativo: PISA-TXC-MAT-771.</tspan></text>
+
+      <line x1="806" y1="770" x2="1016" y2="770" stroke="#0F1B2D" stroke-width="1"/>
+      <text x="911" y="788" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F1B2D" text-anchor="middle">Lic. Ana Torres Villalobos</text>
+      <text x="911" y="803" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">Apoderada Legal · PiSA Texcoco</text>
+      <text x="911" y="818" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#55617A" text-anchor="middle">Escritura Pública No. 48,215 ante Notario 12</text>
+
+      <line x1="1084" y1="770" x2="1294" y2="770" stroke="#0F1B2D" stroke-width="1"/>
+      <text x="1189" y="788" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#0F1B2D" text-anchor="middle">Nombre, cargo y firma</text>
+      <text x="1189" y="803" font-family="Atkinson Hyperlegible Next, Arial, sans-serif" font-size="10" font-weight="400" fill="#55617A" text-anchor="middle">Recibe por IMSS-Bienestar</text>
+    </g>
+</svg>

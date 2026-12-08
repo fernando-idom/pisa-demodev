@@ -1,0 +1,562 @@
+{
+  "basePdf": {
+    "width": 215.9,
+    "height": 279.4,
+    "padding": [12, 14, 14, 14]
+  },
+  "schemas": [
+    [
+      {
+        "name": "zcv1_deliveryNumber",
+        "type": "text",
+        "position": { "x": 24, "y": 46 },
+        "width": 65,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_placeAndDate",
+        "type": "text",
+        "position": { "x": 112, "y": 47 },
+        "width": 89.9,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_clientName",
+        "type": "text",
+        "position": { "x": 24, "y": 56 },
+        "width": 177.9,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_recipientLine",
+        "type": "text",
+        "position": { "x": 24, "y": 64 },
+        "width": 177.9,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_presenteLabel",
+        "type": "text",
+        "position": { "x": 24, "y": 77 },
+        "width": 45,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_subjectLine",
+        "type": "text",
+        "position": { "x": 92, "y": 80 },
+        "width": 109.9,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_bodyParagraph",
+        "type": "text",
+        "position": { "x": 24, "y": 91 },
+        "width": 177.9,
+        "height": 18,
+        "alignment": "justify",
+        "fontSize": 9.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_orderBlock",
+        "type": "text",
+        "position": { "x": 34, "y": 113 },
+        "width": 60,
+        "height": 11,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_orderRefBlock",
+        "type": "text",
+        "position": { "x": 128, "y": 114 },
+        "width": 60,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_itemsTable",
+        "type": "table",
+        "position": { "x": 14, "y": 126 },
+        "width": 187.9,
+        "height": 55,
+        "showHead": true,
+        "repeatHead": true,
+        "head": ["Clave", "Descripción", "Lote", "Cantidad", "Fecha de\nFabricacion", "Fecha de\nCaducidad"],
+        "headWidthPercentages": [18, 30, 14, 14, 12, 12],
+        "tableStyles": { "borderWidth": 0, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 8.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#F5F5F5",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.4, "right": 0.4, "bottom": 0.4, "left": 0.4 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "center",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.2,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#FFFFFF",
+          "borderWidth": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "left",
+          "verticalAlignment": "top",
+          "lineHeight": 1.3,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "center", "1": "left", "2": "center", "3": "right", "4": "center", "5": "center" }
+        }
+      },
+      {
+        "name": "zcv1_closingText",
+        "type": "text",
+        "position": { "x": 18, "y": 196 },
+        "width": 175,
+        "height": 11,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.3,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_signatureCompany",
+        "type": "text",
+        "position": { "x": 58, "y": 211 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_signatureAtte",
+        "type": "text",
+        "position": { "x": 58, "y": 221 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_signatureName",
+        "type": "text",
+        "position": { "x": 53, "y": 227 },
+        "width": 110,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv1_signatureLine",
+        "type": "line",
+        "position": { "x": 80, "y": 243 },
+        "width": 56,
+        "height": 0.4,
+        "color": "#000000"
+      },
+      {
+        "name": "zcv1_signatureRole",
+        "type": "text",
+        "position": { "x": 58, "y": 245 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 7.5,
+        "fontColor": "#000000"
+      }
+    ],
+    [
+      {
+        "name": "zcc1_deliveryNumber",
+        "type": "text",
+        "position": { "x": 24, "y": 46 },
+        "width": 65,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_placeAndDate",
+        "type": "text",
+        "position": { "x": 112, "y": 47 },
+        "width": 89.9,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_clientName",
+        "type": "text",
+        "position": { "x": 24, "y": 56 },
+        "width": 177.9,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_recipientLine",
+        "type": "text",
+        "position": { "x": 24, "y": 64 },
+        "width": 177.9,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_presenteLabel",
+        "type": "text",
+        "position": { "x": 24, "y": 77 },
+        "width": 45,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_subjectLine",
+        "type": "text",
+        "position": { "x": 92, "y": 80 },
+        "width": 109.9,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_bodyParagraph",
+        "type": "text",
+        "position": { "x": 24, "y": 91 },
+        "width": 177.9,
+        "height": 18,
+        "alignment": "justify",
+        "fontSize": 9.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_orderBlock",
+        "type": "text",
+        "position": { "x": 34, "y": 113 },
+        "width": 60,
+        "height": 11,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_orderRefBlock",
+        "type": "text",
+        "position": { "x": 128, "y": 114 },
+        "width": 60,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_itemsTable",
+        "type": "table",
+        "position": { "x": 14, "y": 126 },
+        "width": 187.9,
+        "height": 50,
+        "showHead": true,
+        "repeatHead": true,
+        "head": ["Clave", "Descripción", "Lote", "Cantidad", "Fecha de\nFabricacion", "Fecha de\nCaducidad"],
+        "headWidthPercentages": [18, 30, 14, 14, 12, 12],
+        "tableStyles": { "borderWidth": 0, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 8.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#F5F5F5",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.4, "right": 0.4, "bottom": 0.4, "left": 0.4 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "center",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.2,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#FFFFFF",
+          "borderWidth": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "left",
+          "verticalAlignment": "top",
+          "lineHeight": 1.3,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "center", "1": "left", "2": "center", "3": "right", "4": "center", "5": "center" }
+        }
+      },
+      {
+        "name": "zcc1_expiryNoteTitle",
+        "type": "text",
+        "position": { "x": 16, "y": 184 },
+        "width": 180,
+        "height": 5.5,
+        "alignment": "left",
+        "fontSize": 9,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_expiryNoteBody",
+        "type": "text",
+        "position": { "x": 22, "y": 190 },
+        "width": 175,
+        "height": 9,
+        "alignment": "left",
+        "fontSize": 7.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_closingText",
+        "type": "text",
+        "position": { "x": 18, "y": 201 },
+        "width": 175,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.3,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_signatureCompany",
+        "type": "text",
+        "position": { "x": 58, "y": 214 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_signatureAtte",
+        "type": "text",
+        "position": { "x": 58, "y": 223 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_signatureName",
+        "type": "text",
+        "position": { "x": 53, "y": 229 },
+        "width": 110,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcc1_signatureLine",
+        "type": "line",
+        "position": { "x": 80, "y": 244 },
+        "width": 56,
+        "height": 0.4,
+        "color": "#000000"
+      },
+      {
+        "name": "zcc1_signatureRole",
+        "type": "text",
+        "position": { "x": 58, "y": 246 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 7.5,
+        "fontColor": "#000000"
+      }
+    ],
+    [
+      {
+        "name": "zcv6_deliveryNumber",
+        "type": "text",
+        "position": { "x": 24, "y": 56 },
+        "width": 48,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_docTitle",
+        "type": "text",
+        "position": { "x": 72, "y": 56 },
+        "width": 62,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 10,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_longDate",
+        "type": "text",
+        "position": { "x": 134, "y": 56 },
+        "width": 67.9,
+        "height": 6,
+        "alignment": "right",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_clientName",
+        "type": "text",
+        "position": { "x": 20, "y": 70 },
+        "width": 181.9,
+        "height": 6,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_recipientLine",
+        "type": "text",
+        "position": { "x": 20, "y": 78 },
+        "width": 181.9,
+        "height": 10,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_bodyParagraph",
+        "type": "text",
+        "position": { "x": 14, "y": 94 },
+        "width": 187.9,
+        "height": 42,
+        "alignment": "justify",
+        "fontSize": 9.5,
+        "lineHeight": 1.35,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_orderBlock",
+        "type": "text",
+        "position": { "x": 34, "y": 140 },
+        "width": 60,
+        "height": 11,
+        "alignment": "left",
+        "fontSize": 9.5,
+        "lineHeight": 1.25,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_itemsTable",
+        "type": "table",
+        "position": { "x": 14, "y": 153 },
+        "width": 187.9,
+        "height": 55,
+        "showHead": true,
+        "repeatHead": true,
+        "head": ["Clave", "Descripción", "Lote", "Cantidad", "Fecha de\nFabricacion", "Fecha de\nCaducidad"],
+        "headWidthPercentages": [18, 30, 14, 14, 12, 12],
+        "tableStyles": { "borderWidth": 0, "borderColor": "#000000" },
+        "headStyles": {
+          "fontSize": 8.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#F5F5F5",
+          "borderColor": "#000000",
+          "borderWidth": { "top": 0.4, "right": 0.4, "bottom": 0.4, "left": 0.4 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "center",
+          "verticalAlignment": "middle",
+          "lineHeight": 1.2,
+          "characterSpacing": 0
+        },
+        "bodyStyles": {
+          "fontSize": 7.5,
+          "fontColor": "#000000",
+          "backgroundColor": "#FFFFFF",
+          "alternateBackgroundColor": "#FFFFFF",
+          "borderColor": "#FFFFFF",
+          "borderWidth": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+          "padding": { "top": 2.5, "right": 2, "bottom": 2.5, "left": 2 },
+          "alignment": "left",
+          "verticalAlignment": "top",
+          "lineHeight": 1.3,
+          "characterSpacing": 0
+        },
+        "columnStyles": {
+          "alignment": { "0": "center", "1": "left", "2": "center", "3": "right", "4": "center", "5": "center" }
+        }
+      },
+      {
+        "name": "zcv6_signatureAtte",
+        "type": "text",
+        "position": { "x": 58, "y": 224 },
+        "width": 100,
+        "height": 6,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "fontColor": "#000000"
+      },
+      {
+        "name": "zcv6_signatureLine",
+        "type": "line",
+        "position": { "x": 76, "y": 235 },
+        "width": 64,
+        "height": 0.4,
+        "color": "#000000"
+      },
+      {
+        "name": "zcv6_signatureDetails",
+        "type": "text",
+        "position": { "x": 48, "y": 237 },
+        "width": 120,
+        "height": 18,
+        "alignment": "center",
+        "fontSize": 9.5,
+        "lineHeight": 1.3,
+        "fontColor": "#000000"
+      }
+    ]
+  ]
+}

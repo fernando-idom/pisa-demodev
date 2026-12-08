@@ -9,7 +9,11 @@ import {
 export interface MappedSapDelivery {
   deliveryNumber: string;
   orderNumber: string;
+  orderReference?: string;
   contractNumber: string;
+  supplyOrder?: string;
+  remissionNumber?: string;
+  clues?: string;
   plantCode: string;
   plantName: string;
   societyName: string;
@@ -108,18 +112,31 @@ export function mapSapResponseToDelivery(raw: unknown): MappedSapDelivery {
     unit: String(it.unit ?? it.unidad ?? it.MEINS ?? 'PZA').trim(),
   }));
 
+  const rawOrderRef = String(data.orderReference ?? data.referencia2 ?? '').trim();
+  const rawSupplyOrder = String(data.supplyOrder ?? data.ordenSuministro ?? '').trim();
+  const rawRemissionNumber = String(
+    data.remissionNumber ?? data.remision ?? data.ordenRemision ?? '',
+  ).trim();
+  const rawClues = String(data.clues ?? data.cluesDestino ?? '').trim();
+  const explicitClientName = String(data.clientName ?? data.solicitante ?? '').trim();
+
   return {
     deliveryNumber,
     orderNumber: String(data.orderNumber ?? data.pedido ?? data.BSTNK ?? '—').trim(),
+    ...(rawOrderRef ? { orderReference: rawOrderRef } : {}),
     contractNumber: String(data.contractNumber ?? data.contrato ?? data.licitacion ?? data.BSTKD ?? '—').trim(),
+    ...(rawSupplyOrder ? { supplyOrder: rawSupplyOrder } : {}),
+    ...(rawRemissionNumber ? { remissionNumber: rawRemissionNumber } : {}),
+    ...(rawClues ? { clues: rawClues } : {}),
     plantCode: ALLOWED_PLANT_CODE,
     plantName: ALLOWED_PLANT_LABEL,
-    societyName: String(data.societyName ?? data.sociedad ?? 'PiSA Farmacéutica').trim(),
+    societyName: String(data.societyName ?? data.sociedad ?? 'Laboratorios PISA S.A. de C.V.').trim(),
     clientType,
     clientName:
-      clientType === 'BIENESTAR'
+      explicitClientName ||
+      (clientType === 'BIENESTAR'
         ? 'IMSS-Bienestar'
-        : 'Instituto Mexicano del Seguro Social (IMSS)',
+        : 'Instituto Mexicano del Seguro Social (IMSS)'),
     sapClientId: String(data.sapClientId ?? data.clienteSap ?? data.KUNNR ?? '').trim(),
     destinationName: String(data.destinationName ?? data.destino ?? '').trim(),
     sapAddress: String(data.sapAddress ?? data.direccion ?? '').trim(),
