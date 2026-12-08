@@ -6,6 +6,8 @@ import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Separator } from '../components/ui/separator';
 import { api, setStoredToken } from '../lib/api';
 
 export interface LoginPageProps {
@@ -98,9 +100,9 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label htmlFor="pisa-username" className="block text-sm font-medium text-foreground mb-1.5">
+              <Label htmlFor="pisa-username" className="mb-1.5">
                 Usuario
-              </label>
+              </Label>
               <Input
                 id="pisa-username"
                 name="username"
@@ -122,9 +124,9 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
             </div>
 
             <div>
-              <label htmlFor="pisa-password" className="block text-sm font-medium text-foreground mb-1.5">
+              <Label htmlFor="pisa-password" className="mb-1.5">
                 Contraseña
-              </label>
+              </Label>
               <div className="relative">
                 <Input
                   id="pisa-password"
@@ -141,19 +143,21 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
                   aria-describedby={errorId}
                   className="pr-12"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                   aria-pressed={showPassword}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 hover:bg-transparent"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
                   ) : (
                     <Eye className="w-4 h-4" aria-hidden="true" />
                   )}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -167,10 +171,13 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
           </form>
 
           {isMockMode && (
-            <div className="mt-6 pt-4 border-t border-border text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">Entorno de prueba (SAP simulado)</p>
-              <p className="mt-1">Usa la cuenta configurada para este entorno.</p>
-            </div>
+            <>
+              <Separator className="mt-6 mb-4" />
+              <div className="text-xs text-muted-foreground">
+                <p className="font-semibold text-foreground">Entorno de prueba (SAP simulado)</p>
+                <p className="mt-1">Usa la cuenta configurada para este entorno.</p>
+              </div>
+            </>
           )}
         </Card>
       </main>

@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'react';
-import { cn } from '../../lib/utils';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 export type StatusTone = 'success' | 'primary' | 'warning' | 'destructive' | 'inactive';
 
@@ -11,13 +12,13 @@ const hexToneClasses: Record<StatusTone, string> = {
   inactive: 'text-muted-foreground',
 };
 
-const badgeToneClasses: Record<StatusTone, string> = {
-  success: 'bg-success-subtle border-success-border text-success-text',
-  primary: 'bg-accent border-info-border text-primary',
-  warning: 'bg-warning-subtle border-warning-border text-warning-text',
-  destructive: 'bg-destructive-subtle border-destructive-border text-destructive-text',
-  inactive: 'bg-secondary border-border text-muted-foreground',
-};
+const badgeVariantByTone = {
+  success: 'success',
+  primary: 'info',
+  warning: 'warning',
+  destructive: 'destructive',
+  inactive: 'secondary',
+} as const;
 
 export interface StatusHexProps {
   tone: StatusTone;
@@ -47,16 +48,9 @@ export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 export function StatusBadge({ tone, label, className, ...props }: StatusBadgeProps) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
-        badgeToneClasses[tone],
-        className,
-      )}
-      {...props}
-    >
+    <Badge variant={badgeVariantByTone[tone]} className={className} {...props}>
       <StatusHex tone={tone} size={10} />
       <span>{label}</span>
-    </span>
+    </Badge>
   );
 }

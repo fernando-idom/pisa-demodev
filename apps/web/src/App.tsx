@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type SetStateAction } from 'react';
 import { LogOut, Printer, SlidersHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import type {
@@ -8,9 +8,26 @@ import type {
   ShiftRepresentative,
 } from '@pisa/shared';
 import { PisaHexMark } from './components/PisaLogo';
-import { Breadcrumb } from './components/ui/breadcrumb';
+import { Avatar, AvatarFallback } from './components/ui/avatar';
+import { Button } from './components/ui/button';
+import { Separator } from './components/ui/separator';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from './components/ui/sidebar';
 import { Skeleton } from './components/ui/skeleton';
-import { StatusBadge } from './components/ui/status-hex';
+import { StatusBadge, StatusHex } from './components/ui/status-hex';
 import { api, ApiError, getStoredToken, registerUnauthorizedHandler, setStoredToken, TOKEN_KEY } from './lib/api';
 import { LoginPage } from './pages/LoginPage';
 import { MaintenancePage } from './pages/MaintenancePage';
@@ -55,6 +72,101 @@ function clearSessionQueue(): void {
   } catch {
     // Ignore storage errors
   }
+}
+
+interface AppSidebarProps {
+  section: Section;
+  onSelectSection: (section: Section) => void;
+  user: AuthUser;
+  userInitials: string;
+  onLogout: () => void;
+}
+
+function AppSidebar({
+  section,
+  onSelectSection,
+  user,
+  userInitials,
+  onLogout,
+}: AppSidebarProps) {
+  const { setOpenMobile } = useSidebar();
+
+  function handleNavigate(next: Section) {
+    onSelectSection(next);
+    setOpenMobile(false);
+  }
+
+  return (
+    <Sidebar data-surface="dark" collapsible="offcanvas">
+      <SidebarHeader className="border-b border-sidebar-border p-4">
+        <div className="flex items-center gap-3">
+          <PisaHexMark size={28} onDark />
+          <div className="min-w-0">
+            <p className="font-bold text-sm leading-tight">Gestor de documentos</p>
+            <p className="text-xs text-sidebar-muted">PiSA Texcoco</p>
+          </div>
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent className="p-2">
+        <SidebarGroup className="p-1">
+          <SidebarGroupContent>
+            <SidebarMenu aria-label="Navegación principal" className="gap-1.5">
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={section === 'print'}
+                  aria-current={section === 'print' ? 'page' : undefined}
+                  onClick={() => handleNavigate('print')}
+                  className="h-auto min-h-11 px-3 py-2 text-sm font-medium text-sidebar-muted hover:bg-sidebar-accent/75 hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:ring-1 data-[active=true]:ring-white/20 [&>span:last-child]:whitespace-normal [&>span:last-child]:leading-snug"
+                >
+                  <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Imprimir entrega</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  isActive={section === 'maintenance'}
+                  aria-current={section === 'maintenance' ? 'page' : undefined}
+                  onClick={() => handleNavigate('maintenance')}
+                  className="h-auto min-h-11 px-3 py-2 text-sm font-medium text-sidebar-muted hover:bg-sidebar-accent/75 hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:ring-1 data-[active=true]:ring-white/20 [&>span:last-child]:whitespace-normal [&>span:last-child]:leading-snug"
+                >
+                  <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Tablas de mantenimiento</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="border-t border-sidebar-border p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Avatar className="size-9 shrink-0 ring-1 ring-white/20">
+              <AvatarFallback className="bg-sidebar-active text-sidebar-foreground text-xs font-bold">
+                {userInitials}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold leading-snug break-words">{user.name}</p>
+              <p className="text-xs font-mono-code text-sidebar-muted truncate">{user.username}</p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onLogout}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="shrink-0 text-sidebar-muted hover:bg-sidebar-accent/75 hover:text-sidebar-foreground"
+          >
+            <LogOut className="w-4 h-4" aria-hidden="true" />
+          </Button>
+        </div>
+      </SidebarFooter>
+    </Sidebar>
+  );
 }
 
 function getUserInitials(name: string): string {
@@ -337,9 +449,9 @@ export function App() {
         </div>
 
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="bg-card border-b border-border px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-6 w-40 rounded-full" />
+          <div className="bg-card border-b border-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-4 w-64 max-w-full" />
           </div>
           <div className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
             <div className="space-y-2">
@@ -367,7 +479,7 @@ export function App() {
   const userInitials = getUserInitials(user.name);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background">
+    <SidebarProvider style={{ '--sidebar-width': '14.25rem' } as CSSProperties}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-sidebar-foreground focus:shadow-lg"
@@ -375,117 +487,35 @@ export function App() {
         Saltar al contenido principal
       </a>
 
-      {/* Barra lateral minimalista PiSA (solo 2 opciones V1) */}
-      <aside
-        data-surface="dark"
-        className="md:w-[228px] shrink-0 md:sticky md:top-0 md:h-screen bg-sidebar text-sidebar-foreground flex flex-col"
-      >
-        {/* Cabecera móvil compacta */}
-        <div className="md:hidden px-4 py-2.5 flex items-center justify-between gap-3 border-b border-sidebar-foreground/15">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <PisaHexMark size={24} onDark />
-            <span className="font-bold text-sm leading-tight truncate">PiSA Texcoco</span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <span
-              aria-hidden="true"
-              className="w-8 h-8 rounded-full bg-sidebar-active text-sidebar-foreground text-xs font-bold inline-flex items-center justify-center ring-1 ring-white/20"
-            >
-              {userInitials}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="h-11 w-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* Cabecera escritorio */}
-        <div className="hidden md:flex p-5 items-center gap-3 border-b border-sidebar-foreground/15">
-          <PisaHexMark size={28} onDark />
-          <div className="min-w-0">
-            <p className="font-bold text-sm leading-tight">Gestor de documentos</p>
-            <p className="text-xs text-sidebar-muted">PiSA Texcoco</p>
-          </div>
-        </div>
-
-        <nav
-          aria-label="Navegación principal"
-          className="px-3 py-2 md:p-3 flex flex-row md:flex-col gap-1.5 md:flex-1 overflow-x-auto"
-        >
-          <button
-            type="button"
-            onClick={() => setSection('print')}
-            aria-current={section === 'print' ? 'page' : undefined}
-            className={`flex items-center gap-2.5 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left shrink-0 transition-colors cursor-pointer ${
-              section === 'print'
-                ? 'bg-sidebar-active text-sidebar-foreground ring-1 ring-white/20'
-                : 'text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground'
-            }`}
-          >
-            <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Imprimir entrega</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSection('maintenance')}
-            aria-current={section === 'maintenance' ? 'page' : undefined}
-            className={`flex items-center gap-2.5 min-h-11 px-3 md:px-3 py-2 rounded-lg text-sm-pisa md:text-sm font-medium whitespace-nowrap md:whitespace-normal text-left leading-snug shrink-0 transition-colors cursor-pointer ${
-              section === 'maintenance'
-                ? 'bg-sidebar-active text-sidebar-foreground ring-1 ring-white/20'
-                : 'text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground'
-            }`}
-          >
-            <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Tablas de mantenimiento</span>
-          </button>
-        </nav>
-
-        {/* Pie de usuario escritorio */}
-        <div className="hidden md:flex p-3.5 border-t border-sidebar-foreground/15 items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              aria-hidden="true"
-              className="w-9 h-9 rounded-full bg-sidebar-active text-sidebar-foreground text-xs font-bold inline-flex items-center justify-center shrink-0 ring-1 ring-white/20"
-            >
-              {userInitials}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold leading-snug break-words">{user.name}</p>
-              <p className="text-xs font-mono-code text-sidebar-muted truncate">{user.username}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
-            className="h-11 w-11 min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg text-sidebar-muted hover:bg-sidebar-active/75 hover:text-sidebar-foreground transition-colors cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        section={section}
+        onSelectSection={setSection}
+        user={user}
+        userInitials={userInitials}
+        onLogout={handleLogout}
+      />
 
       {/* Contenido principal */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-card border-b border-border px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <SidebarInset className="bg-background min-w-0">
+        <header className="bg-card border-b border-border px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5" aria-live="polite">
-            <Breadcrumb
-              items={[
-                { label: section === 'print' ? 'Operación' : 'Configuración' },
-                { label: section === 'print' ? 'Imprimir entrega' : 'Tablas de mantenimiento' },
-              ]}
-            />
-            {healthStatus === 'loading' && <StatusBadge tone="inactive" label="Verificando SAP…" />}
+            <SidebarTrigger className="-ml-1 h-11 w-11 text-muted-foreground hover:text-foreground" />
+            <Separator orientation="vertical" className="h-5" />
+            <span className="md:hidden inline-flex items-center gap-1.5 font-semibold text-sm text-foreground">
+              <PisaHexMark size={18} />
+              <span>PiSA Texcoco</span>
+            </span>
+            {healthStatus === 'loading' && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <StatusHex tone="inactive" size={10} />
+                <span>Verificando SAP…</span>
+              </span>
+            )}
             {healthStatus === 'ok' && health?.sapProvider === 'http' && (
-              <StatusBadge tone="success" label="SAP conectado" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <StatusHex tone="success" size={10} />
+                <span>SAP conectado</span>
+              </span>
             )}
             {healthStatus === 'ok' && health?.sapProvider === 'mock' && (
               <StatusBadge tone="warning" label="Modo de prueba" />
@@ -493,27 +523,30 @@ export function App() {
             {healthStatus === 'offline' && (
               <div className="inline-flex items-center gap-2">
                 <StatusBadge tone="destructive" label="Sin conexión" />
-                <button
-                  type="button"
+                <Button
+                  variant="link"
+                  size="sm"
                   onClick={() => void refreshHealth()}
-                  className="min-h-7 px-1.5 text-xs font-semibold text-primary hover:text-primary-hover underline underline-offset-3 cursor-pointer"
+                  className="min-h-10 px-2.5 text-xs font-semibold"
                 >
                   Reintentar
-                </button>
+                </Button>
               </div>
             )}
           </div>
 
           {activeShift && (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <StatusBadge
-                tone="success"
-                label={`${activeShift.label} (${activeShift.schedule})`}
-              />
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary text-foreground text-xs border border-border">
-                Firma en actas: <strong className="ml-1">{activeShift.representativeName}</strong>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">{activeShift.label}</span>
+              <span>({activeShift.schedule})</span>
+              <span aria-hidden="true" className="text-border">·</span>
+              <span>
+                Firma:{' '}
+                <strong className="font-semibold text-foreground">
+                  {activeShift.representativeName}
+                </strong>
               </span>
-            </div>
+            </p>
           )}
         </header>
 
@@ -540,7 +573,7 @@ export function App() {
             />
           )}
         </main>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

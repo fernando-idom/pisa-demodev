@@ -1,24 +1,32 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '../../lib/utils';
+import { Slot } from 'radix-ui';
+import { cn } from '@/lib/utils';
 
-export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors cursor-pointer select-none shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none',
+const buttonVariants = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer select-none outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-sidebar-foreground hover:bg-primary-hover shadow-xs',
-        secondary: 'bg-secondary text-foreground hover:bg-accent border border-border',
-        outline: 'border border-input-border bg-card text-foreground hover:bg-background',
+        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover',
+        destructive:
+          'bg-destructive text-destructive-foreground hover:opacity-90 focus-visible:ring-destructive/20',
+        outline:
+          'border border-input-border bg-card text-foreground shadow-xs hover:bg-background hover:text-foreground',
+        secondary:
+          'bg-secondary text-secondary-foreground border border-border hover:bg-accent',
         ghost: 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-        destructive: 'bg-destructive text-sidebar-foreground hover:opacity-90',
+        link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-9 px-3 text-sm-pisa',
-        default: 'h-10 px-4 text-sm',
-        lg: 'h-11 px-5 text-sm',
-        xl: 'h-[52px] px-6 text-sm',
+        default: 'h-10 px-4 py-2',
+        xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: 'h-9 rounded-lg px-3 text-sm-pisa',
+        lg: 'h-11 rounded-lg px-5 text-sm',
+        xl: 'h-[52px] rounded-lg px-6 text-sm',
         icon: 'h-11 w-11 p-0',
+        'icon-sm': 'size-9',
+        'icon-lg': 'size-11',
       },
     },
     defaultVariants: {
@@ -28,21 +36,29 @@ export const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+function Button({
+  className,
+  variant = 'default',
+  size = 'default',
+  type = 'button',
+  asChild = false,
+  ...props
+}: React.ComponentProps<'button'> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+  }) {
+  const Comp = asChild ? Slot.Root : 'button';
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, type = 'button', ...props }, ref) => {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        className={cn(buttonVariants({ variant, size }), className)}
-        {...props}
-      />
-    );
-  },
-);
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      type={asChild ? undefined : type}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  );
+}
 
-Button.displayName = 'Button';
+export { Button, buttonVariants };

@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RotateCw } from 'lucide-react';
 import { PisaHexMark } from './PisaLogo';
 import { Button } from './ui/button';
+import { Card } from './ui/card';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -33,37 +34,41 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <main
-          role="alert"
-          className="w-full max-w-md bg-card border border-border rounded-xl p-8 shadow-sm space-y-5"
-        >
-          <div className="flex items-center gap-3">
-            <PisaHexMark size={32} />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground leading-tight">PiSA Texcoco</p>
-              <p className="text-sm-pisa text-muted-foreground leading-tight">
-                Gestor de documentos
+        <main role="alert" className="w-full max-w-md">
+          <Card className="p-8 gap-5 shadow-sm">
+            <div className="flex items-center gap-3">
+              <PisaHexMark size={32} />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground leading-tight">PiSA Texcoco</p>
+                <p className="text-sm-pisa text-muted-foreground leading-tight">
+                  Gestor de documentos
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <h1 className="text-h2 text-foreground">Ocurrió un error inesperado</h1>
+              <p className="text-sm text-muted-foreground">
+                Se produjo una falla en la interfaz. Recarga la aplicación para continuar.
               </p>
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <h1 className="text-h2 text-foreground">Ocurrió un error inesperado</h1>
-            <p className="text-sm text-muted-foreground">
-              Se produjo una falla en la interfaz. Recarga la aplicación para continuar.
-            </p>
-          </div>
+            {this.state.error?.message && (
+              <details className="rounded-lg border border-border bg-card-header px-3.5 py-2.5 text-sm-pisa">
+                <summary className="cursor-pointer font-medium text-muted-foreground hover:text-foreground select-none">
+                  Detalles técnicos para soporte
+                </summary>
+                <p className="mt-2 font-mono-code text-xs text-destructive-text break-words">
+                  {this.state.error.message}
+                </p>
+              </details>
+            )}
 
-          {this.state.error?.message && (
-            <p className="rounded-lg border border-destructive-border bg-destructive-subtle px-3.5 py-2.5 text-sm-pisa font-mono-code text-destructive-text break-words">
-              {this.state.error.message}
-            </p>
-          )}
-
-          <Button size="lg" className="w-full" onClick={() => window.location.reload()}>
-            <RotateCw className="h-4 w-4" aria-hidden="true" />
-            Recargar aplicación
-          </Button>
+            <Button size="lg" className="w-full" onClick={() => window.location.reload()}>
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              Recargar aplicación
+            </Button>
+          </Card>
         </main>
       </div>
     );

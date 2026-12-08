@@ -1,49 +1,52 @@
-import { forwardRef, useEffect, useRef, type InputHTMLAttributes } from 'react';
-import { cn } from '../../lib/utils';
+import * as React from 'react';
+import { CheckIcon, MinusIcon } from 'lucide-react';
+import { Checkbox as CheckboxPrimitive } from 'radix-ui';
+import { cn } from '@/lib/utils';
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps
+  extends Omit<React.ComponentProps<typeof CheckboxPrimitive.Root>, 'checked' | 'onCheckedChange'> {
+  checked?: boolean;
   indeterminate?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
 }
 
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className, indeterminate = false, disabled, ...props }, forwardedRef) => {
-    const innerRef = useRef<HTMLInputElement | null>(null);
+function Checkbox({
+  className,
+  checked = false,
+  indeterminate = false,
+  disabled,
+  onCheckedChange,
+  ...props
+}: CheckboxProps) {
+  const resolvedChecked: CheckboxPrimitive.CheckedState = indeterminate ? 'indeterminate' : checked;
 
-    useEffect(() => {
-      if (innerRef.current) {
-        innerRef.current.indeterminate = Boolean(indeterminate);
-      }
-    }, [indeterminate]);
-
-    function setRefs(node: HTMLInputElement | null) {
-      innerRef.current = node;
-      if (typeof forwardedRef === 'function') {
-        forwardedRef(node);
-      } else if (forwardedRef) {
-        forwardedRef.current = node;
-      }
-    }
-
-    return (
-      <label
+  return (
+    <label
+      className={cn(
+        'inline-flex items-center justify-center min-w-11 min-h-11 -m-2.5 shrink-0',
+        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+      )}
+    >
+      <CheckboxPrimitive.Root
+        data-slot="checkbox"
+        checked={resolvedChecked}
+        disabled={disabled}
+        onCheckedChange={(next) => onCheckedChange?.(next === true)}
         className={cn(
-          'inline-flex items-center justify-center min-w-11 min-h-11 -m-2.5 shrink-0',
-          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+          'peer size-4 shrink-0 rounded-[4px] border border-input bg-card shadow-xs transition-shadow outline-none cursor-pointer focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground',
+          className,
         )}
+        {...props}
       >
-        <input
-          ref={setRefs}
-          type="checkbox"
-          disabled={disabled}
-          className={cn(
-            'h-4 w-4 rounded border border-input-border accent-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
-            className,
-          )}
-          {...props}
-        />
-      </label>
-    );
-  },
-);
+        <CheckboxPrimitive.Indicator
+          data-slot="checkbox-indicator"
+          className="grid place-content-center text-current transition-none"
+        >
+          {indeterminate ? <MinusIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
+        </CheckboxPrimitive.Indicator>
+      </CheckboxPrimitive.Root>
+    </label>
+  );
+}
 
-Checkbox.displayName = 'Checkbox';
+export { Checkbox };

@@ -1,11 +1,11 @@
-import type { ComponentProps } from 'react';
-import { cn } from '../../lib/utils';
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-export interface TableWrapperProps extends ComponentProps<'div'> {
+export interface TableWrapperProps extends React.ComponentProps<'div'> {
   labelledBy?: string;
 }
 
-export function TableWrapper({ labelledBy, className, children, ...props }: TableWrapperProps) {
+function TableWrapper({ labelledBy, className, children, ...props }: TableWrapperProps) {
   return (
     <div className="table-container">
       <div
@@ -21,26 +21,58 @@ export function TableWrapper({ labelledBy, className, children, ...props }: Tabl
   );
 }
 
-export function Table({ className, ...props }: ComponentProps<'table'>) {
-  return <table className={cn('pisa-table', className)} {...props} />;
+function Table({ className, ...props }: React.ComponentProps<'table'>) {
+  return <table data-slot="table" className={cn('pisa-table', className)} {...props} />;
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
-  return <thead className={className} {...props} />;
+function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
+  return <thead data-slot="table-header" className={className} {...props} />;
 }
 
-export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
-  return <tbody className={className} {...props} />;
+function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
+  return <tbody data-slot="table-body" className={className} {...props} />;
 }
 
-export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
-  return <tr className={className} {...props} />;
+function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
+  return (
+    <tfoot
+      data-slot="table-footer"
+      className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)}
+      {...props}
+    />
+  );
 }
 
-export function TableHead({ className, ...props }: ComponentProps<'th'>) {
-  return <th className={className} {...props} />;
+function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
+  return <tr data-slot="table-row" className={className} {...props} />;
 }
 
-export function TableCell({ className, ...props }: ComponentProps<'td'>) {
-  return <td className={className} {...props} />;
+function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+  return <th data-slot="table-head" className={className} {...props} />;
 }
+
+function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
+  return <td data-slot="table-cell" className={className} {...props} />;
+}
+
+function TableCaption({ className, ...props }: React.ComponentProps<'caption'>) {
+  return (
+    <caption
+      data-slot="table-caption"
+      className={cn('mt-4 text-sm text-muted-foreground', className)}
+      {...props}
+    />
+  );
+}
+
+export {
+  TableWrapper,
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+};

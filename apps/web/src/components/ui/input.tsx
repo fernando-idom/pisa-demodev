@@ -1,5 +1,5 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
-import { cn } from '../../lib/utils';
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
 const inputSizes = {
   default: 'h-10',
@@ -7,21 +7,25 @@ const inputSizes = {
   xl: 'h-[52px]',
 } as const;
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends React.ComponentProps<'input'> {
   sizeVariant?: keyof typeof inputSizes;
   error?: boolean;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, sizeVariant = 'default', error = false, 'aria-invalid': ariaInvalid, ...props }, ref) => {
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, sizeVariant = 'default', error = false, 'aria-invalid': ariaInvalid, ...props }, ref) => {
     return (
       <input
         ref={ref}
+        type={type}
+        data-slot="input"
         aria-invalid={error ? true : ariaInvalid}
         className={cn(
-          'w-full border bg-card text-foreground rounded-lg px-3.5 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-background',
+          'w-full min-w-0 rounded-lg border bg-card px-3.5 text-sm text-foreground shadow-xs transition-[color,box-shadow] outline-none selection:bg-accent selection:text-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-background',
+          'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+          'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
           inputSizes[sizeVariant],
-          error ? 'border-destructive' : 'border-input-border',
+          error ? 'border-destructive' : 'border-input',
           className,
         )}
         {...props}
@@ -34,11 +38,11 @@ Input.displayName = 'Input';
 
 export interface FieldErrorProps {
   id?: string;
-  children?: ReactNode;
+  children?: React.ReactNode;
   className?: string;
 }
 
-export function FieldError({ id, children, className }: FieldErrorProps) {
+function FieldError({ id, children, className }: FieldErrorProps) {
   if (!children) return null;
 
   return (
@@ -51,3 +55,5 @@ export function FieldError({ id, children, className }: FieldErrorProps) {
     </p>
   );
 }
+
+export { Input, FieldError };

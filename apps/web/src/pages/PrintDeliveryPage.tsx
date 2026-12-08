@@ -27,13 +27,22 @@ import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Checkbox } from '../components/ui/checkbox';
-import { ConfirmDialog, Dialog } from '../components/ui/dialog';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '../components/ui/collapsible';
+import { AppDialog } from '../components/ui/dialog';
+import { ConfirmDialog } from '../components/ui/alert-dialog';
 import { Input } from '../components/ui/input';
+import { Kbd } from '../components/ui/kbd';
+import { Label } from '../components/ui/label';
 import { Skeleton } from '../components/ui/skeleton';
 import { StatusBadge } from '../components/ui/status-hex';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -72,6 +81,7 @@ interface LookupError {
 interface PdfPreviewState {
   title: string;
   deliveryNumber: string;
+  templateId: DocumentTemplateId;
   res: PdfResponse;
 }
 
@@ -119,14 +129,14 @@ export function PrintDeliveryPage({
   recentDeliveries,
   onAddRecent,
   isMockMode,
-  activeShift,
-  healthStatus,
-  onRetryHealth,
 }: PrintDeliveryPageProps) {
   const [query, setQuery] = useState('');
   const [lookupErrors, setLookupErrors] = useState<LookupError[]>([]);
   const [printError, setPrintError] = useState<string | null>(null);
-  const [printFallbackUrl, setPrintFallbackUrl] = useState<string | null>(null);
+  const [printFallback, setPrintFallback] = useState<{
+    url: string;
+    pendingKeys: string[];
+  } | null>(null);
   const [busyLookup, setBusyLookup] = useState(false);
   const [busyPrint, setBusyPrint] = useState<string | null>(null);
   const [expandedSet, setExpandedSet] = useState<Set<string>>(new Set());
@@ -135,13 +145,16 @@ export function PrintDeliveryPage({
   const [pdfPreview, setPdfPreview] = useState<PdfPreviewState | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeOptionIndex, setActiveOptionIndex] = useState(-1);
   const [remissionDrafts, setRemissionDrafts] = useState<Record<string, string>>({});
   const [remissionDialogOpen, setRemissionDialogOpen] = useState(false);
   const [remissionFocusTarget, setRemissionFocusTarget] = useState<string | null>(null);
   const [savingRemissions, setSavingRemissions] = useState(false);
+  const [remissionSubmitAttempted, setRemissionSubmitAttempted] = useState(false);
   const [remissionDialogError, setRemissionDialogError] = useState<string | null>(null);
   const [newRemDelivery, setNewRemDelivery] = useState('');
   const [newRemValue, setNewRemValue] = useState('');
+  const [addRemissionOpen, setAddRemissionOpen] = useState(false);
   const [addingRemRow, setAddingRemRow] = useState(false);
   const [pendingDeleteRemission, setPendingDeleteRemission] = useState<string | null>(null);
   const [deletingRemission, setDeletingRemission] = useState(false);
@@ -159,6 +172,7 @@ export function PrintDeliveryPage({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const remissionInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const menuOpenRef = useRef(false);
   menuOpenRef.current = menuOpen;
@@ -210,6 +224,36 @@ export function PrintDeliveryPage({
           s.client.toLowerCase().includes(normalizedFilter),
       )
     : DEMO_SAMPLES;
+  const menuItems: Array<{ num: string; label?: string; client?: ClientType }> = [
+    ...filteredRecents.map((num) => ({ num })),
+    ...(isMockMode
+      ? filteredSamples.map((s) => ({ num: s.num, label: s.label, client: s.client }))
+      : []),
+  ];
+
+  useEffect(() => {
+    if (!menuOpen) {
+      setActiveOptionIndex(-1);
+    } else if (activeOptionIndex >= menuItems.length) {
+      setActiveOptionIndex(menuItems.length > 0 ? 0 : -1);
+    }
+  }, [menuOpen, activeOptionIndex, menuItems.length]);
+
+  useEffect(() => {
+    if (!menuOpen || activeOptionIndex < 0) return;
+    optionRefs.current[activeOptionIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [menuOpen, activeOptionIndex]);
+
+  function getPrintProgress(d: NormalizedDelivery): { printed: number; total: number } {
+    const total = d.availableDocuments.length;
+    if (total === 0) return { printed: 0, total: 0 };
+    if (printedNumbers.has(d.deliveryNumber)) return { printed: total, total };
+    let printed = 0;
+    for (const doc of d.availableDocuments) {
+      if (printedNumbers.has(`${d.deliveryNumber}:${doc.id}`)) printed += 1;
+    }
+    return { printed, total };
+  }
 
   function findLoadedDelivery(token: string): NormalizedDelivery | undefined {
     const normalized = normalizeDeliveryToken(token);
@@ -220,6 +264,8 @@ export function PrintDeliveryPage({
   }
 
   function handleQuickChipClick(token: string) {
+    setMenuOpen(false);
+    setActiveOptionIndex(-1);
     const existing = findLoadedDelivery(token);
     if (existing) {
       toggleOne(existing.deliveryNumber);
@@ -234,21 +280,36 @@ export function PrintDeliveryPage({
     inputRef.current?.focus();
   }
 
-  function renderMenuOption(num: string, label?: string, client?: ClientType) {
+  function renderMenuOption(
+    num: string,
+    optionIndex: number,
+    label?: string,
+    client?: ClientType,
+  ) {
     const loaded = findLoadedDelivery(num);
     const isSelected = Boolean(loaded && selected.has(loaded.deliveryNumber));
+    const isActive = optionIndex === activeOptionIndex;
     const resolvedClient = loaded?.clientType ?? client;
 
     return (
       <button
         key={num}
+        id={`delivery-option-${optionIndex}`}
+        ref={(el) => {
+          optionRefs.current[optionIndex] = el;
+        }}
         type="button"
         role="option"
         aria-selected={isSelected}
         disabled={busyLookup}
+        onMouseEnter={() => setActiveOptionIndex(optionIndex)}
         onClick={() => handleQuickChipClick(num)}
         className={`w-full min-h-11 px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-3 text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-          isSelected ? 'bg-accent/70 hover:bg-accent' : 'hover:bg-secondary/70'
+          isActive
+            ? 'ring-2 ring-ring bg-accent/80'
+            : isSelected
+              ? 'bg-accent/70 hover:bg-accent'
+              : 'hover:bg-secondary/70'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
@@ -310,7 +371,13 @@ export function PrintDeliveryPage({
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (document.querySelector('dialog[open]')) return;
+      if (
+        document.querySelector(
+          '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], dialog[open]',
+        )
+      ) {
+        return;
+      }
 
       if (e.key === 'F2') {
         e.preventDefault();
@@ -454,6 +521,8 @@ export function PrintDeliveryPage({
       bienestarDeliveries[0]?.deliveryNumber ??
       null;
     setRemissionDialogError(null);
+    setRemissionSubmitAttempted(false);
+    setAddRemissionOpen(false);
     setNewRemDelivery('');
     setNewRemValue('');
     setRemissionFocusTarget(target);
@@ -554,16 +623,25 @@ export function PrintDeliveryPage({
   }
 
   async function handleSaveAllRemissions() {
-    const dirtyEntries = bienestarDeliveries
-      .map((d) => ({
-        deliveryNumber: d.deliveryNumber,
-        value: (remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim(),
-        current: d.remissionNumber ?? '',
-      }))
-      .filter((entry) => entry.value.length > 0 && entry.value !== entry.current);
+    setRemissionSubmitAttempted(true);
+    const allRows = bienestarDeliveries.map((d) => ({
+      deliveryNumber: d.deliveryNumber,
+      value: (remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim(),
+      current: d.remissionNumber ?? '',
+    }));
+    const dirtyEntries = allRows.filter(
+      (entry) => entry.value.length > 0 && entry.value !== entry.current,
+    );
 
     if (dirtyEntries.length === 0) {
-      if (missingRemissionCount === 0) {
+      const clearedSavedRow = allRows.some(
+        (entry) => entry.current.length > 0 && entry.value.length === 0,
+      );
+      if (clearedSavedRow) {
+        setRemissionDialogError(
+          'Para borrar una remisión guardada, usa el ícono de papelera en esa fila.',
+        );
+      } else if (missingRemissionCount === 0) {
         setRemissionDialogOpen(false);
       } else {
         setRemissionDialogError('Captura al menos una orden de remisión.');
@@ -672,47 +750,60 @@ export function PrintDeliveryPage({
     setSingleCollapsed(false);
     setLookupErrors([]);
     setPrintError(null);
-    setPrintFallbackUrl(null);
+    setPrintFallback(null);
     inputRef.current?.focus();
   }
 
   function handleClearRequest() {
-    if (deliveries.length > 1) {
+    const allPrinted =
+      deliveries.length > 0 &&
+      deliveries.every((d) => {
+        const progress = getPrintProgress(d);
+        return progress.total > 0 && progress.printed >= progress.total;
+      });
+    if (deliveries.length > 1 && !allPrinted) {
       setConfirmClearOpen(true);
     } else {
       clearAll();
     }
   }
 
-  async function triggerAndNotifyPrint(res: PdfResponse) {
+  async function triggerAndNotifyPrint(res: PdfResponse, docKeys: string[]): Promise<boolean> {
     const printRes = await triggerPdfPrint(res.blob);
     if (printRes.printed) {
+      onMarkPrinted(docKeys);
       toast.success(
-        `Enviado a impresión (${res.totalDocuments} docs · huella ${res.sha256.slice(0, 8)})`,
+        `Enviado a impresión (${res.totalDocuments} docs · folio ${res.sha256.slice(0, 8)})`,
       );
-      return;
+      return true;
     }
-    setPrintFallbackUrl(printRes.fallbackUrl ?? null);
+    if (printRes.fallbackUrl) {
+      setPrintFallback({ url: printRes.fallbackUrl, pendingKeys: docKeys });
+    }
     toast.warning('El navegador bloqueó el diálogo automático de impresión.');
+    return false;
   }
 
   async function handleBatchAction(mode: 'print' | 'download') {
     const nums = selectedOrdered.map((d) => d.deliveryNumber);
     if (nums.length === 0) return;
 
+    const docKeys = selectedOrdered.flatMap((d) =>
+      d.availableDocuments.map((doc) => `${d.deliveryNumber}:${doc.id}`),
+    );
     setBusyPrint(mode);
     setPrintError(null);
-    setPrintFallbackUrl(null);
+    setPrintFallback(null);
     try {
       const res = await api.printBatch(nums);
-      onMarkPrinted(nums);
       if (mode === 'download') {
+        onMarkPrinted(docKeys);
         downloadPdfBlob(res.blob, res.filename);
         toast.success(
-          `PDF descargado (${res.totalDocuments} docs · huella ${res.sha256.slice(0, 8)})`,
+          `PDF descargado (${res.totalDocuments} docs · folio ${res.sha256.slice(0, 8)})`,
         );
       } else {
-        await triggerAndNotifyPrint(res);
+        await triggerAndNotifyPrint(res, docKeys);
       }
     } catch (err: unknown) {
       const msg = getErrorMessage(err, 'Error al generar el PDF.');
@@ -732,14 +823,13 @@ export function PrintDeliveryPage({
     const key = `${deliveryNumber}:${templateId}:${mode}`;
     setBusyPrint(key);
     setPrintError(null);
-    setPrintFallbackUrl(null);
+    setPrintFallback(null);
     try {
       const res = await api.printSingle(deliveryNumber, templateId);
       if (mode === 'preview') {
-        setPdfPreview({ title: docName, deliveryNumber, res });
+        setPdfPreview({ title: docName, deliveryNumber, templateId, res });
       } else {
-        onMarkPrinted([deliveryNumber]);
-        await triggerAndNotifyPrint(res);
+        await triggerAndNotifyPrint(res, [`${deliveryNumber}:${templateId}`]);
       }
     } catch (err: unknown) {
       const msg = getErrorMessage(err, 'Error al generar el documento.');
@@ -759,30 +849,14 @@ export function PrintDeliveryPage({
         </p>
       </div>
 
-      {healthStatus === 'offline' && (
-        <Alert variant="destructive">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <AlertTitle>No hay conexión con el servidor</AlertTitle>
-              <AlertDescription>
-                Verifica la red de PiSA Texcoco o reintenta la conexión antes de consultar SAP.
-              </AlertDescription>
-            </div>
-            <Button variant="outline" size="sm" onClick={onRetryHealth}>
-              Reintentar
-            </Button>
-          </div>
-        </Alert>
-      )}
-
-      {/* Buscador scanner-first con Command Combobox y riel de selección */}
+      {/* Buscador scanner-first con Command Combobox */}
       <Card className="p-0">
         <div ref={searchBoxRef} className="relative p-3.5 sm:p-4">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <label htmlFor="delivery-search" className="sr-only">
+              <Label htmlFor="delivery-search" className="sr-only">
                 Número de entrega SAP
-              </label>
+              </Label>
               <ScanBarcode
                 className="w-5 h-5 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -794,6 +868,11 @@ export function PrintDeliveryPage({
                 role="combobox"
                 aria-expanded={hasQuickItems ? menuOpen : undefined}
                 aria-controls={hasQuickItems ? 'delivery-quick-menu' : undefined}
+                aria-activedescendant={
+                  menuOpen && activeOptionIndex >= 0 && menuItems[activeOptionIndex]
+                    ? `delivery-option-${activeOptionIndex}`
+                    : undefined
+                }
                 aria-autocomplete="list"
                 autoFocus
                 autoComplete="off"
@@ -801,12 +880,47 @@ export function PrintDeliveryPage({
                 enterKeyHint="search"
                 sizeVariant="xl"
                 value={query}
-                onClick={() => {
-                  if (hasQuickItems) setMenuOpen(true);
-                }}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  if (hasQuickItems && !menuOpen) setMenuOpen(true);
+                  setActiveOptionIndex(-1);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    if (!hasQuickItems) return;
+                    e.preventDefault();
+                    if (!menuOpen) {
+                      setMenuOpen(true);
+                      setActiveOptionIndex(menuItems.length > 0 ? 0 : -1);
+                    } else if (menuItems.length > 0) {
+                      setActiveOptionIndex((prev) => (prev + 1) % menuItems.length);
+                    }
+                    return;
+                  }
+                  if (e.key === 'ArrowUp') {
+                    if (!menuOpen || menuItems.length === 0) return;
+                    e.preventDefault();
+                    setActiveOptionIndex((prev) => (prev <= 0 ? menuItems.length - 1 : prev - 1));
+                    return;
+                  }
+                  if (e.key === 'Home' && menuOpen && menuItems.length > 0) {
+                    e.preventDefault();
+                    setActiveOptionIndex(0);
+                    return;
+                  }
+                  if (e.key === 'End' && menuOpen && menuItems.length > 0) {
+                    e.preventDefault();
+                    setActiveOptionIndex(menuItems.length - 1);
+                    return;
+                  }
+                  if (
+                    e.key === 'Enter' &&
+                    menuOpen &&
+                    activeOptionIndex >= 0 &&
+                    menuItems[activeOptionIndex]
+                  ) {
+                    e.preventDefault();
+                    handleQuickChipClick(menuItems[activeOptionIndex].num);
+                  }
                 }}
                 onPaste={(e) => {
                   const pasted = e.clipboardData.getData('text');
@@ -822,30 +936,34 @@ export function PrintDeliveryPage({
                 }}
                 placeholder="Escanea, busca o pega varias entregas (Excel, coma o espacio)…"
                 className={`pl-11 font-mono-code placeholder:font-sans ${
-                  hasQuickItems ? 'pr-32 sm:pr-36' : 'pr-11'
+                  hasQuickItems ? 'pr-40 sm:pr-44' : 'pr-12'
                 }`}
               />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {query.length > 0 && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label="Limpiar búsqueda"
                     onClick={() => {
                       setQuery('');
+                      setActiveOptionIndex(-1);
                       inputRef.current?.focus();
                     }}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer"
+                    className="size-10 rounded-md"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  </Button>
                 )}
                 {hasQuickItems && (
-                  <button
+                  <Button
                     type="button"
-                    aria-expanded={menuOpen}
-                    aria-controls="delivery-quick-menu"
+                    variant="secondary"
+                    size="default"
+                    aria-pressed={menuOpen}
                     onClick={() => setMenuOpen((prev) => !prev)}
-                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-border bg-secondary hover:bg-accent text-xs font-medium text-foreground transition-colors cursor-pointer"
+                    className="gap-1.5 rounded-md px-3 text-xs font-medium"
                   >
                     <span>{isMockMode ? 'Catálogo' : 'Recientes'}</span>
                     <ChevronDown
@@ -854,7 +972,7 @@ export function PrintDeliveryPage({
                       }`}
                       aria-hidden="true"
                     />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -879,16 +997,18 @@ export function PrintDeliveryPage({
                 Se agregarán {pendingTokens.length} entregas:
               </span>
               {pendingTokens.map((token) => (
-                <Badge key={token} variant="outline" className="font-mono-code pr-1 gap-1">
+                <Badge key={token} variant="outline" className="min-h-10 font-mono-code pl-3 pr-1 gap-1">
                   <span>{token}</span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     aria-label={`Quitar ${token} de la búsqueda`}
                     onClick={() => removePendingToken(token)}
-                    className="inline-flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-destructive-text hover:bg-destructive-subtle transition-colors cursor-pointer"
+                    className="size-10 rounded-full hover:text-destructive-text hover:bg-destructive-subtle"
                   >
-                    <X className="w-3 h-3" aria-hidden="true" />
-                  </button>
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Button>
                 </Badge>
               ))}
               <span className="text-muted-foreground">Enter para consultar</span>
@@ -910,7 +1030,7 @@ export function PrintDeliveryPage({
                       <Clock className="w-3 h-3" aria-hidden="true" />
                       Recientes
                     </p>
-                    {filteredRecents.map((num) => renderMenuOption(num))}
+                    {filteredRecents.map((num, idx) => renderMenuOption(num, idx))}
                   </div>
                 )}
 
@@ -919,7 +1039,9 @@ export function PrintDeliveryPage({
                     <p className="px-2.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Entregas de prueba
                     </p>
-                    {filteredSamples.map((s) => renderMenuOption(s.num, s.label, s.client))}
+                    {filteredSamples.map((s, idx) =>
+                      renderMenuOption(s.num, filteredRecents.length + idx, s.label, s.client),
+                    )}
                   </div>
                 )}
 
@@ -933,11 +1055,11 @@ export function PrintDeliveryPage({
               </div>
 
               <div className="px-3 py-2 border-t border-border bg-card-header flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                <span>Clic para agregar o quitar varias entregas · Esc para cerrar</span>
+                <span>↑↓ para navegar · Enter/clic para seleccionar · Esc para cerrar</span>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 px-2.5 text-xs"
+                  className="min-h-10 px-3 text-xs"
                   onClick={() => setMenuOpen(false)}
                 >
                   Listo
@@ -946,85 +1068,6 @@ export function PrintDeliveryPage({
             </div>
           )}
         </div>
-
-        {deliveries.length > 0 && (
-          <div className="px-3.5 sm:px-4 py-2.5 border-t border-border bg-card-header rounded-b-xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-foreground">
-                  En cola ({deliveries.length})
-                </span>
-                <span className="font-mono-code text-muted-foreground">
-                  {selectedOrdered.length} {selectedOrdered.length === 1 ? 'seleccionada' : 'seleccionadas'}
-                </span>
-                {missingRemissionCount > 0 && (
-                  <span className="text-warning-text font-medium">
-                    · {missingRemissionCount} sin remisión
-                  </span>
-                )}
-              </div>
-              <span className="text-muted-foreground hidden sm:inline">
-                Clic para seleccionar · × para quitar
-              </span>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Órdenes cargadas en cola"
-              className="mt-2 max-h-24 overflow-y-auto flex flex-wrap gap-1.5"
-            >
-              {deliveries.map((d) => {
-                const isSelected = selected.has(d.deliveryNumber);
-                const needsRemission = isMissingRemission(d);
-                const dotColor = needsRemission
-                  ? 'bg-warning'
-                  : d.clientType === 'BIENESTAR'
-                    ? isSelected
-                      ? 'bg-success'
-                      : 'bg-success/40'
-                    : isSelected
-                      ? 'bg-primary'
-                      : 'bg-primary/40';
-
-                return (
-                  <div
-                    key={d.deliveryNumber}
-                    className={`inline-flex items-center rounded-md border transition-colors ${
-                      isSelected
-                        ? 'bg-card border-primary/50 text-foreground shadow-2xs'
-                        : 'bg-transparent border-dashed border-input-border/70 text-muted-foreground'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      title={`${d.destinationName}${needsRemission ? ' · Falta remisión' : ''}`}
-                      onClick={() => toggleOne(d.deliveryNumber)}
-                      className="inline-flex items-center gap-1.5 h-7 pl-2 pr-1.5 text-xs cursor-pointer"
-                    >
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`}
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono-code font-semibold">{d.deliveryNumber}</span>
-                      {isSelected && (
-                        <Check className="w-3 h-3 text-primary shrink-0" aria-hidden="true" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Quitar entrega ${d.deliveryNumber}`}
-                      onClick={() => removeDelivery(d.deliveryNumber)}
-                      className="inline-flex items-center justify-center h-7 w-6 rounded-r-md border-l border-border/80 text-muted-foreground hover:bg-destructive-subtle hover:text-destructive-text transition-colors cursor-pointer"
-                    >
-                      <X className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </Card>
 
       {/* Errores de consulta y alertas de impresión */}
@@ -1084,27 +1127,37 @@ export function PrintDeliveryPage({
         </Alert>
       )}
 
-      {printFallbackUrl && (
-        <Alert variant="warning" onDismiss={() => setPrintFallbackUrl(null)}>
+      {printFallback && (
+        <Alert variant="warning" onDismiss={() => setPrintFallback(null)}>
           <AlertTitle>El navegador bloqueó el diálogo automático de impresión.</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center gap-3">
             <span>Abre el PDF en una pestaña nueva para enviarlo manualmente a la impresora.</span>
-            <a
-              href={printFallbackUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-lg border border-input-border bg-card text-foreground font-semibold text-xs hover:bg-background transition-colors"
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="bg-card text-foreground hover:bg-background"
             >
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              Abrir PDF manualmente
-            </a>
+              <a
+                href={printFallback.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  onMarkPrinted(printFallback.pendingKeys);
+                  setPrintFallback(null);
+                }}
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                Abrir PDF manualmente
+              </a>
+            </Button>
           </AlertDescription>
         </Alert>
       )}
 
       {/* Estado de carga inicial, estado vacío o tabla de entregas */}
       {busyLookup && deliveries.length === 0 ? (
-        <Card className="p-6 space-y-3" role="status" aria-label="Consultando entrega en SAP">
+        <Card className="p-6 gap-3" role="status" aria-label="Consultando entrega en SAP">
           <Skeleton className="h-5 w-48" />
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />
@@ -1124,32 +1177,43 @@ export function PrintDeliveryPage({
           <div className="mt-6 pt-5 border-t border-border flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">Atajos de teclado:</span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">
-                F2
-              </kbd>
+              <Kbd>F2</Kbd>
               Enfocar escáner
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">
-                Ctrl + P
-              </kbd>
+              <Kbd>Ctrl + P</Kbd>
               Imprimir seleccionadas
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <kbd className="px-1.5 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">
-                Esc
-              </kbd>
+              <Kbd>Esc</Kbd>
               Limpiar entrada
             </span>
           </div>
         </Card>
       ) : (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <p>
+              <strong className="font-semibold text-foreground">{deliveries.length}</strong>{' '}
+              {deliveries.length === 1 ? 'entrega' : 'entregas'} en cola ·{' '}
+              <span className="font-mono-code text-foreground font-medium">
+                {selectedOrdered.length}
+              </span>{' '}
+              {selectedOrdered.length === 1 ? 'seleccionada' : 'seleccionadas'}
+              {missingRemissionCount > 0 && (
+                <span className="text-warning-text font-medium">
+                  {' '}
+                  · {missingRemissionCount} sin remisión
+                </span>
+              )}
+            </p>
+          </div>
+
           <TableWrapper labelledBy="deliveries-table-caption">
             <Table>
-              <caption id="deliveries-table-caption" className="sr-only">
+              <TableCaption id="deliveries-table-caption" className="sr-only">
                 Entregas cargadas para impresión
-              </caption>
+              </TableCaption>
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col" className="w-12">
@@ -1159,7 +1223,7 @@ export function PrintDeliveryPage({
                       indeterminate={
                         selectedOrdered.length > 0 && selectedOrdered.length < deliveries.length
                       }
-                      onChange={toggleAll}
+                      onCheckedChange={toggleAll}
                     />
                   </TableHead>
                   <TableHead scope="col">Núm. Entrega</TableHead>
@@ -1177,7 +1241,11 @@ export function PrintDeliveryPage({
                     deliveries.length === 1
                       ? !singleCollapsed
                       : expandedSet.has(d.deliveryNumber);
-                  const isPrinted = printedNumbers.has(d.deliveryNumber);
+                  const printProgress = getPrintProgress(d);
+                  const isFullyPrinted =
+                    printProgress.total > 0 && printProgress.printed >= printProgress.total;
+                  const isPartiallyPrinted =
+                    printProgress.printed > 0 && printProgress.printed < printProgress.total;
 
                   return (
                     <Fragment key={d.deliveryNumber}>
@@ -1186,7 +1254,7 @@ export function PrintDeliveryPage({
                           <Checkbox
                             aria-label={`Seleccionar entrega ${d.deliveryNumber}`}
                             checked={selected.has(d.deliveryNumber)}
-                            onChange={() => toggleOne(d.deliveryNumber)}
+                            onCheckedChange={() => toggleOne(d.deliveryNumber)}
                           />
                         </TableCell>
                         <TableHead
@@ -1215,7 +1283,8 @@ export function PrintDeliveryPage({
                             {d.effectiveAddress}
                           </p>
                           {(d.hasAlternateAddress ||
-                            isPrinted ||
+                            isFullyPrinted ||
+                            isPartiallyPrinted ||
                             d.clientType === 'BIENESTAR') && (
                             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                               {d.hasAlternateAddress && (
@@ -1223,26 +1292,38 @@ export function PrintDeliveryPage({
                               )}
                               {d.clientType === 'BIENESTAR' &&
                                 (isMissingRemission(d) ? (
-                                  <button
+                                  <Button
                                     type="button"
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => openRemissionDialog(d.deliveryNumber)}
-                                    className="inline-flex items-center gap-1.5 rounded-full focus-visible:outline-2 cursor-pointer hover:opacity-85 transition-opacity"
+                                    className="border-warning-border bg-warning-subtle text-warning-text hover:bg-warning-subtle/80"
                                   >
-                                    <StatusBadge tone="warning" label="Falta remisión · Capturar" />
-                                  </button>
+                                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                    Capturar remisión
+                                    <span className="sr-only"> de {d.deliveryNumber}</span>
+                                  </Button>
                                 ) : (
-                                  <button
+                                  <Button
                                     type="button"
+                                    variant="outline"
+                                    size="sm"
                                     onClick={() => openRemissionDialog(d.deliveryNumber)}
                                     title="Editar orden de remisión"
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-subtle text-success-text px-2.5 py-0.5 text-xs font-semibold hover:opacity-85 transition-opacity cursor-pointer"
+                                    className="border-success-border bg-success-subtle text-success-text hover:bg-success-subtle/80"
                                   >
                                     <span>Remisión:</span>
                                     <span className="font-mono-code">{d.remissionNumber}</span>
-                                    <Pencil className="w-3 h-3" aria-hidden="true" />
-                                  </button>
+                                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                  </Button>
                                 ))}
-                              {isPrinted && <StatusBadge tone="success" label="Impreso" />}
+                              {isFullyPrinted && <StatusBadge tone="success" label="Impreso" />}
+                              {isPartiallyPrinted && (
+                                <StatusBadge
+                                  tone="warning"
+                                  label={`Parcial (${printProgress.printed}/${printProgress.total})`}
+                                />
+                              )}
                             </div>
                           )}
                         </TableCell>
@@ -1250,13 +1331,9 @@ export function PrintDeliveryPage({
                           {d.items.length} {d.items.length === 1 ? 'partida' : 'partidas'}
                         </TableCell>
                         <TableCell data-label="Formatos">
-                          <div className="flex flex-wrap gap-1.5">
-                            {d.availableDocuments.map((doc) => (
-                              <Badge key={doc.id} variant="secondary">
-                                {doc.shortLabel}
-                              </Badge>
-                            ))}
-                          </div>
+                          <span className="font-mono-code text-xs text-muted-foreground">
+                            {d.availableDocuments.map((doc) => doc.shortLabel).join(' · ')}
+                          </span>
                         </TableCell>
                         <TableCell data-label="Acciones" className="text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
@@ -1317,9 +1394,9 @@ export function PrintDeliveryPage({
                                 </span>
                               </div>
 
-                              <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
+                              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">
                                 Partidas y caducidades
-                              </h2>
+                              </p>
                               <div
                                 tabIndex={0}
                                 role="region"
@@ -1384,14 +1461,36 @@ export function PrintDeliveryPage({
                                 </table>
                               </div>
 
-                              <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground mb-3">
+                              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-3">
                                 Formatos individuales disponibles
-                              </h2>
-                                <div className="grid sm:grid-cols-2 gap-3">
+                              </p>
+                              {isMissingRemission(d) && (
+                                <Alert variant="warning" className="mb-3 items-center">
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="text-xs font-medium">
+                                      Captura la orden de remisión de {d.deliveryNumber} para
+                                      habilitar la vista previa e impresión de estos formatos.
+                                    </p>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => openRemissionDialog(d.deliveryNumber)}
+                                      className="border-warning-border bg-card text-warning-text hover:bg-background"
+                                    >
+                                      <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                      Capturar remisión
+                                    </Button>
+                                  </div>
+                                </Alert>
+                              )}
+                              <div className="grid sm:grid-cols-2 gap-3">
                                 {d.availableDocuments.map((doc) => {
                                   const previewKey = `${d.deliveryNumber}:${doc.id}:preview`;
                                   const printKey = `${d.deliveryNumber}:${doc.id}:print`;
                                   const missingRemission = isMissingRemission(d);
+                                  const isDocPrinted =
+                                    printedNumbers.has(d.deliveryNumber) ||
+                                    printedNumbers.has(`${d.deliveryNumber}:${doc.id}`);
 
                                   return (
                                     <Card
@@ -1399,34 +1498,24 @@ export function PrintDeliveryPage({
                                       className="p-4 flex flex-col justify-between gap-3"
                                     >
                                       <div>
-                                        <div className="flex items-center justify-between gap-2">
-                                          <StatusBadge
-                                            tone={missingRemission ? 'warning' : 'success'}
-                                            label={missingRemission ? 'Falta remisión' : 'Listo'}
-                                          />
-                                          <Badge variant="secondary" className="font-mono-code">
+                                        <div className="flex items-center justify-between gap-2 min-h-5">
+                                          {isDocPrinted ? (
+                                            <StatusBadge tone="success" label="Impreso" />
+                                          ) : (
+                                            <span className="font-mono-code text-xs font-semibold text-primary">
+                                              {doc.shortLabel}
+                                            </span>
+                                          )}
+                                          <span className="font-mono-code text-xs text-muted-foreground">
                                             {doc.version}
-                                          </Badge>
+                                          </span>
                                         </div>
-                                        <h3 className="text-h3 text-foreground mt-2">{doc.name}</h3>
+                                        <h3 className="text-base font-bold text-foreground mt-1.5">
+                                          {doc.name}
+                                        </h3>
                                         <p className="text-sm-pisa text-muted-foreground mt-1">
                                           {doc.description}
                                         </p>
-                                        {missingRemission && (
-                                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                                            <p className="text-xs text-warning-text font-medium">
-                                              Captura la orden de remisión para ver o imprimir este
-                                              formato.
-                                            </p>
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => openRemissionDialog(d.deliveryNumber)}
-                                            >
-                                              Capturar remisión
-                                            </Button>
-                                          </div>
-                                        )}
                                       </div>
 
                                       <div className="flex items-center gap-2.5 pt-2 border-t border-border">
@@ -1435,6 +1524,7 @@ export function PrintDeliveryPage({
                                           size="lg"
                                           className="flex-1"
                                           disabled={missingRemission || busyPrint !== null}
+                                          aria-busy={busyPrint === previewKey || undefined}
                                           onClick={() =>
                                             void handleSingleAction(
                                               d.deliveryNumber,
@@ -1452,6 +1542,7 @@ export function PrintDeliveryPage({
                                           size="lg"
                                           className="flex-1"
                                           disabled={missingRemission || busyPrint !== null}
+                                          aria-busy={busyPrint === printKey || undefined}
                                           onClick={() =>
                                             void handleSingleAction(
                                               d.deliveryNumber,
@@ -1493,13 +1584,7 @@ export function PrintDeliveryPage({
               <p className="text-sm font-semibold text-foreground">
                 {selectedOrdered.length}{' '}
                 {selectedOrdered.length === 1 ? 'entrega' : 'entregas'} · {totalDocumentsCount}{' '}
-                {totalDocumentsCount === 1 ? 'documento' : 'documentos'} ·{' '}
-                <span className="text-muted-foreground font-normal">
-                  Firma:{' '}
-                  <strong className="text-foreground">
-                    {activeShift?.representativeName ?? 'Turno no configurado'}
-                  </strong>
-                </span>
+                {totalDocumentsCount === 1 ? 'documento' : 'documentos'}
               </p>
               {missingRemissionSelected.length > 0 ? (
                 <p className="text-xs text-warning-text font-medium mt-0.5">
@@ -1508,7 +1593,7 @@ export function PrintDeliveryPage({
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Se registra en bitácora con tu usuario y la huella SHA-256 del PDF.
+                  Se registra en bitácora con tu usuario al imprimir o descargar.
                 </p>
               )}
             </div>
@@ -1545,6 +1630,7 @@ export function PrintDeliveryPage({
                   missingRemissionSelected.length > 0 ||
                   busyPrint !== null
                 }
+                aria-busy={busyPrint === 'download' || undefined}
                 onClick={() => void handleBatchAction('download')}
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
@@ -1558,6 +1644,7 @@ export function PrintDeliveryPage({
                   missingRemissionSelected.length > 0 ||
                   busyPrint !== null
                 }
+                aria-busy={busyPrint === 'print' || undefined}
                 onClick={() => void handleBatchAction('print')}
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
@@ -1569,23 +1656,22 @@ export function PrintDeliveryPage({
           </div>
 
           <p className="text-xs text-muted-foreground text-center">
-            Atajos: <kbd className="px-1 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">F2</kbd> enfocar escáner ·{' '}
-            <kbd className="px-1 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">Ctrl+P</kbd> imprimir ·{' '}
-            <kbd className="px-1 py-0.5 rounded border border-border bg-secondary font-mono-code text-foreground">Esc</kbd> limpiar entrada
+            Atajos: <Kbd>F2</Kbd> enfocar escáner · <Kbd>Ctrl+P</Kbd> imprimir · <Kbd>Esc</Kbd>{' '}
+            limpiar entrada
           </p>
         </>
       )}
 
-      <Dialog
+      <AppDialog
         open={pdfPreview !== null}
         onClose={() => setPdfPreview(null)}
         title={pdfPreview?.title ?? 'Vista previa del documento'}
         description={
           pdfPreview
-            ? `Entrega ${pdfPreview.deliveryNumber} · huella ${pdfPreview.res.sha256.slice(0, 8)}`
+            ? `Entrega ${pdfPreview.deliveryNumber} · folio ${pdfPreview.res.sha256.slice(0, 8)}`
             : undefined
         }
-        maxWidthClass="max-w-[min(960px,calc(100vw-2rem))]"
+        maxWidthClass="sm:max-w-[min(960px,calc(100vw-2rem))]"
       >
         {pdfPreview && (
           <div>
@@ -1609,8 +1695,9 @@ export function PrintDeliveryPage({
                 variant="secondary"
                 size="lg"
                 onClick={() => {
-                  onMarkPrinted([pdfPreview.deliveryNumber]);
-                  void triggerAndNotifyPrint(pdfPreview.res);
+                  void triggerAndNotifyPrint(pdfPreview.res, [
+                    `${pdfPreview.deliveryNumber}:${pdfPreview.templateId}`,
+                  ]);
                 }}
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
@@ -1622,9 +1709,9 @@ export function PrintDeliveryPage({
             </div>
           </div>
         )}
-      </Dialog>
+      </AppDialog>
 
-      <Dialog
+      <AppDialog
         open={remissionDialogOpen}
         onClose={() => {
           if (!savingRemissions) setRemissionDialogOpen(false);
@@ -1632,7 +1719,7 @@ export function PrintDeliveryPage({
         title="Órdenes de remisión (Bienestar)"
         description={`${bienestarDeliveries.length} ${bienestarDeliveries.length === 1 ? 'entrega' : 'entregas'} en cola · Pulsa Enter o Tab para pasar a la siguiente fila.`}
         error={remissionDialogError}
-        maxWidthClass="max-w-[min(860px,calc(100vw-2rem))]"
+        maxWidthClass="sm:max-w-[min(860px,calc(100vw-2rem))]"
       >
         {(() => {
           const dialogPendingCount = bienestarDeliveries.filter(
@@ -1645,49 +1732,6 @@ export function PrintDeliveryPage({
 
           return (
             <div>
-              <form
-                onSubmit={(e) => void handleAddRemissionRow(e)}
-                className="mb-3 flex flex-col sm:flex-row gap-2"
-              >
-                <label htmlFor="new-rem-delivery" className="sr-only">
-                  Número de entrega Bienestar
-                </label>
-                <Input
-                  id="new-rem-delivery"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={newRemDelivery}
-                  disabled={addingRemRow || savingRemissions}
-                  onChange={(e) => setNewRemDelivery(e.target.value)}
-                  placeholder="Núm. entrega Bienestar…"
-                  className="h-9 sm:w-48 font-mono-code text-xs placeholder:font-sans"
-                />
-                <label htmlFor="new-rem-value" className="sr-only">
-                  Orden de remisión
-                </label>
-                <Input
-                  id="new-rem-value"
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={newRemValue}
-                  disabled={addingRemRow || savingRemissions}
-                  onChange={(e) => setNewRemValue(e.target.value)}
-                  placeholder="Orden de remisión (opcional)…"
-                  className="h-9 flex-1 font-mono-code text-xs placeholder:font-sans"
-                />
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  size="sm"
-                  disabled={addingRemRow || savingRemissions || !newRemDelivery.trim()}
-                  aria-busy={addingRemRow || undefined}
-                >
-                  {addingRemRow ? 'Agregando…' : 'Agregar'}
-                </Button>
-              </form>
-
               <div className="max-h-[55dvh] overflow-auto rounded-lg border border-border bg-card">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead className="sticky top-0 z-10 bg-card-header border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -1726,12 +1770,12 @@ export function PrintDeliveryPage({
                             </div>
                           </td>
                           <td className="px-3 py-2.5 align-top">
-                            <label
+                            <Label
                               htmlFor={`batch-remission-${d.deliveryNumber}`}
                               className="sr-only"
                             >
                               Orden de remisión de entrega {d.deliveryNumber}
-                            </label>
+                            </Label>
                             <Input
                               ref={(el) => {
                                 remissionInputRefs.current[d.deliveryNumber] = el;
@@ -1741,7 +1785,7 @@ export function PrintDeliveryPage({
                               autoComplete="off"
                               spellCheck={false}
                               value={draft}
-                              error={isEmpty}
+                              error={remissionSubmitAttempted && isEmpty}
                               disabled={savingRemissions}
                               placeholder="Captura remisión…"
                               className="h-9 w-44 sm:w-48 font-mono-code text-xs placeholder:font-sans"
@@ -1758,9 +1802,23 @@ export function PrintDeliveryPage({
                                   const nextEl = remissionInputRefs.current[nextDelivery];
                                   nextEl?.focus();
                                   nextEl?.select();
-                                } else {
-                                  void handleSaveAllRemissions();
+                                  return;
                                 }
+                                const firstEmpty = bienestarDeliveries.find(
+                                  (row) =>
+                                    !(
+                                      remissionDrafts[row.deliveryNumber] ??
+                                      row.remissionNumber ??
+                                      ''
+                                    ).trim(),
+                                )?.deliveryNumber;
+                                if (firstEmpty && firstEmpty !== d.deliveryNumber) {
+                                  const emptyEl = remissionInputRefs.current[firstEmpty];
+                                  emptyEl?.focus();
+                                  emptyEl?.select();
+                                  return;
+                                }
+                                void handleSaveAllRemissions();
                               }}
                             />
                           </td>
@@ -1786,6 +1844,73 @@ export function PrintDeliveryPage({
                   </tbody>
                 </table>
               </div>
+
+              <Collapsible
+                open={addRemissionOpen}
+                onOpenChange={setAddRemissionOpen}
+                className="mt-3 rounded-lg border border-border bg-card-header px-3 py-2"
+              >
+                <CollapsibleTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto w-full justify-between px-0 py-1 text-xs font-semibold text-foreground hover:bg-transparent"
+                  >
+                    <span>Agregar otra entrega Bienestar a la cola</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-muted-foreground transition-transform ${
+                        addRemissionOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <form
+                    onSubmit={(e) => void handleAddRemissionRow(e)}
+                    className="mt-2.5 flex flex-col sm:flex-row gap-2"
+                  >
+                    <Label htmlFor="new-rem-delivery" className="sr-only">
+                      Número de entrega Bienestar
+                    </Label>
+                    <Input
+                      id="new-rem-delivery"
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={newRemDelivery}
+                      disabled={addingRemRow || savingRemissions}
+                      onChange={(e) => setNewRemDelivery(e.target.value)}
+                      placeholder="Núm. entrega Bienestar…"
+                      className="h-9 sm:w-48 font-mono-code text-xs placeholder:font-sans"
+                    />
+                    <Label htmlFor="new-rem-value" className="sr-only">
+                      Orden de remisión
+                    </Label>
+                    <Input
+                      id="new-rem-value"
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={newRemValue}
+                      disabled={addingRemRow || savingRemissions}
+                      onChange={(e) => setNewRemValue(e.target.value)}
+                      placeholder="Orden de remisión (opcional)…"
+                      className="h-9 flex-1 font-mono-code text-xs placeholder:font-sans"
+                    />
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      size="sm"
+                      disabled={addingRemRow || savingRemissions || !newRemDelivery.trim()}
+                      aria-busy={addingRemRow || undefined}
+                    >
+                      {addingRemRow ? 'Agregando…' : 'Agregar'}
+                    </Button>
+                  </form>
+                </CollapsibleContent>
+              </Collapsible>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <span
@@ -1820,7 +1945,7 @@ export function PrintDeliveryPage({
             </div>
           );
         })()}
-      </Dialog>
+      </AppDialog>
 
       <ConfirmDialog
         open={pendingDeleteRemission !== null}

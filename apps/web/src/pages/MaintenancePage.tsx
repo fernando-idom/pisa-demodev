@@ -11,13 +11,16 @@ import type {
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
-import { ConfirmDialog, Dialog } from '../components/ui/dialog';
+import { AppDialog, DialogFooter } from '../components/ui/dialog';
+import { ConfirmDialog } from '../components/ui/alert-dialog';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { Skeleton } from '../components/ui/skeleton';
 import { StatusBadge } from '../components/ui/status-hex';
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -297,19 +300,19 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
         </Alert>
       )}
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList ariaLabel="Secciones de mantenimiento">
-          <TabsTrigger value="addresses" id="tab-addresses" panelId="panel-addresses">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)}>
+        <TabsList aria-label="Secciones de mantenimiento">
+          <TabsTrigger value="addresses" id="tab-addresses">
             Direcciones alternas ({addresses.length})
           </TabsTrigger>
-          <TabsTrigger value="shifts" id="tab-shifts" panelId="panel-shifts">
+          <TabsTrigger value="shifts" id="tab-shifts">
             Representantes por turno ({shifts.length})
           </TabsTrigger>
         </TabsList>
 
         {loading ? (
           <div className="pt-5">
-            <Card className="p-6 space-y-3" role="status" aria-label="Cargando tablas de mantenimiento">
+            <Card className="p-6 gap-3" role="status" aria-label="Cargando tablas de mantenimiento">
               <span className="sr-only">Cargando tablas de mantenimiento…</span>
               <Skeleton className="h-5 w-48" />
               <Skeleton className="h-11 w-full" />
@@ -320,7 +323,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
         ) : (
           <>
-            <TabsContent value="addresses" id="panel-addresses" labelledBy="tab-addresses" className="pt-5">
+            <TabsContent value="addresses" className="pt-5">
               <div className="space-y-4">
                 <p className="text-sm-pisa text-muted-foreground">
                   Cuando una entrega de SAP coincida con el ID de cliente, el documento imprimirá la dirección real
@@ -329,9 +332,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <search className="relative w-full sm:flex-1 sm:max-w-md">
-                    <label htmlFor="address-filter" className="sr-only">
+                    <Label htmlFor="address-filter" className="sr-only">
                       Buscar por clave SAP, hospital o dirección
-                    </label>
+                    </Label>
                     <Search
                       className="w-4 h-4 text-muted-foreground pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"
                       aria-hidden="true"
@@ -358,9 +361,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
 
                 <TableWrapper labelledBy="addresses-caption">
                   <Table>
-                    <caption id="addresses-caption" className="sr-only">
+                    <TableCaption id="addresses-caption" className="sr-only">
                       Excepciones de direcciones de entrega
-                    </caption>
+                    </TableCaption>
                     <TableHeader>
                       <TableRow>
                         <TableHead scope="col">ID / Cliente SAP</TableHead>
@@ -440,7 +443,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
               </div>
             </TabsContent>
 
-            <TabsContent value="shifts" id="panel-shifts" labelledBy="tab-shifts" className="pt-5">
+            <TabsContent value="shifts" className="pt-5">
               <div className="space-y-4">
                 <p className="text-sm-pisa text-muted-foreground">
                   Selecciona el turno en curso. El nombre, cargo y poder notarial del apoderado activo se inyectan
@@ -460,12 +463,11 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h2 className="text-h3 uppercase tracking-wide text-primary">{shift.label}</h2>
-                            <p className="text-xs font-mono-code text-muted-foreground mt-0.5">{shift.schedule}</p>
+                            <p className="text-xs font-mono-code text-muted-foreground mt-0.5 whitespace-nowrap">
+                              {shift.schedule}
+                            </p>
                           </div>
-                          <StatusBadge
-                            tone={shift.isActive ? 'success' : 'inactive'}
-                            label={shift.isActive ? 'Activo ahora' : 'Inactivo'}
-                          />
+                          {shift.isActive && <StatusBadge tone="success" label="Activo ahora" />}
                         </div>
 
                         <div className="pt-3 border-t border-border">
@@ -484,10 +486,10 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 pt-3 border-t border-border">
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-border">
                         {!shift.isActive && (
                           <Button
-                            variant="default"
+                            variant="outline"
                             size="lg"
                             onClick={() => requestActivateShift(shift)}
                             className="flex-1"
@@ -511,7 +513,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
         )}
       </Tabs>
 
-      <Dialog
+      <AppDialog
         open={addrDialogOpen}
         onClose={closeAddressDialog}
         title={editingAddrId ? 'Editar dirección alterna' : 'Nueva dirección alterna'}
@@ -520,9 +522,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
       >
         <form onSubmit={saveAddress} className="space-y-4">
           <div>
-            <label htmlFor="addr-sap-id" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="addr-sap-id" className="mb-1.5">
               ID / Cliente SAP <span className="text-destructive" aria-hidden="true">*</span>
-            </label>
+            </Label>
             <Input
               ref={addrSapInputRef}
               id="addr-sap-id"
@@ -540,9 +542,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="addr-hospital" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="addr-hospital" className="mb-1.5">
               Hospital / Unidad Médica <span className="text-destructive" aria-hidden="true">*</span>
-            </label>
+            </Label>
             <Input
               id="addr-hospital"
               name="hospitalName"
@@ -555,9 +557,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="addr-sap-ref" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="addr-sap-ref" className="mb-1.5">
               Dirección original SAP (opcional)
-            </label>
+            </Label>
             <Input
               id="addr-sap-ref"
               name="sapAddressRef"
@@ -569,9 +571,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="addr-override" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="addr-override" className="mb-1.5">
               Dirección real de entrega (vigente) <span className="text-destructive" aria-hidden="true">*</span>
-            </label>
+            </Label>
             <Textarea
               id="addr-override"
               name="overrideAddress"
@@ -582,7 +584,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <DialogFooter className="pt-2">
             <Button variant="outline" size="lg" onClick={closeAddressDialog} disabled={savingAddr}>
               Cancelar
             </Button>
@@ -595,9 +597,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
             >
               {savingAddr ? 'Guardando…' : 'Guardar dirección'}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
-      </Dialog>
+      </AppDialog>
 
       <ConfirmDialog
         open={Boolean(pendingDeleteAddr)}
@@ -641,7 +643,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
         error={activateDialogError}
       />
 
-      <Dialog
+      <AppDialog
         open={Boolean(editingShiftCode)}
         onClose={closeShiftDialog}
         title={shiftForm.label ? `Editar ${shiftForm.label}` : 'Editar representante'}
@@ -651,9 +653,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
         <form onSubmit={saveShift} className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="shift-label" className="block text-sm font-medium text-foreground mb-1.5">
+              <Label htmlFor="shift-label" className="mb-1.5">
                 Nombre del turno <span className="text-destructive" aria-hidden="true">*</span>
-              </label>
+              </Label>
               <Input
                 id="shift-label"
                 name="label"
@@ -666,9 +668,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
             </div>
 
             <div>
-              <label htmlFor="shift-schedule" className="block text-sm font-medium text-foreground mb-1.5">
+              <Label htmlFor="shift-schedule" className="mb-1.5">
                 Horario <span className="text-destructive" aria-hidden="true">*</span>
-              </label>
+              </Label>
               <Input
                 id="shift-schedule"
                 name="schedule"
@@ -683,9 +685,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="shift-rep-name" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="shift-rep-name" className="mb-1.5">
               Nombre del apoderado legal <span className="text-destructive" aria-hidden="true">*</span>
-            </label>
+            </Label>
             <Input
               ref={shiftRepInputRef}
               id="shift-rep-name"
@@ -699,9 +701,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="shift-role" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="shift-role" className="mb-1.5">
               Cargo <span className="text-destructive" aria-hidden="true">*</span>
-            </label>
+            </Label>
             <Input
               id="shift-role"
               name="roleTitle"
@@ -714,9 +716,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="shift-power" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="shift-power" className="mb-1.5">
               Poder notarial (opcional)
-            </label>
+            </Label>
             <Input
               id="shift-power"
               name="notaryPower"
@@ -728,9 +730,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
           </div>
 
           <div>
-            <label htmlFor="shift-seal" className="block text-sm font-medium text-foreground mb-1.5">
+            <Label htmlFor="shift-seal" className="mb-1.5">
               Sello operativo (opcional)
-            </label>
+            </Label>
             <Input
               id="shift-seal"
               name="sealCode"
@@ -744,7 +746,7 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          <DialogFooter className="pt-2">
             <Button variant="outline" size="lg" onClick={closeShiftDialog} disabled={savingShift}>
               Cancelar
             </Button>
@@ -757,9 +759,9 @@ export function MaintenancePage({ onShiftChanged, onAddressesChanged }: Maintena
             >
               {savingShift ? 'Guardando…' : 'Guardar cambios'}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
-      </Dialog>
+      </AppDialog>
     </div>
   );
 }
