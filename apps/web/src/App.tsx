@@ -7,7 +7,7 @@ import type {
   NormalizedDelivery,
   ShiftRepresentative,
 } from '@pisa/shared';
-import { PisaHexMark } from './components/PisaLogo';
+import { PisaLogo } from './components/PisaLogo';
 import { Avatar, AvatarFallback } from './components/ui/avatar';
 import { Button } from './components/ui/button';
 import { Separator } from './components/ui/separator';
@@ -100,10 +100,10 @@ function AppSidebar({
     <Sidebar data-surface="dark" collapsible="offcanvas">
       <SidebarHeader className="border-b border-sidebar-border p-4">
         <div className="flex items-center gap-3">
-          <PisaHexMark size={28} onDark />
+          <PisaLogo height={34} onDark />
           <div className="min-w-0">
             <p className="font-bold text-sm leading-tight">Gestor de documentos</p>
-            <p className="text-xs text-sidebar-muted">PiSA Texcoco</p>
+            <p className="text-xs text-sidebar-muted">Planta Texcoco</p>
           </div>
         </div>
       </SidebarHeader>
@@ -501,9 +501,9 @@ export function App() {
           <div className="flex flex-wrap items-center gap-2.5" aria-live="polite">
             <SidebarTrigger className="-ml-1 h-11 w-11 text-muted-foreground hover:text-foreground" />
             <Separator orientation="vertical" className="h-5" />
-            <span className="md:hidden inline-flex items-center gap-1.5 font-semibold text-sm text-foreground">
-              <PisaHexMark size={18} />
-              <span>PiSA Texcoco</span>
+            <span className="md:hidden inline-flex items-center gap-2 font-semibold text-sm text-foreground">
+              <PisaLogo height={24} />
+              <span>Texcoco</span>
             </span>
             {healthStatus === 'loading' && (
               <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

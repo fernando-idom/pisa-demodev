@@ -4,8 +4,8 @@
 - **Alcance V1**: Exclusivo para **PiSA Texcoco** y clientes **IMSS** / **IMSS-Bienestar**. Pantallas: `Login`, `Imprimir entrega` y `Tablas de mantenimiento` (`Direcciones alternas` + `Representantes por turno`).
 
 ## Paleta de Tokens (`apps/web/src/index.css`)
-- **Marca y acciones**: `--pisa-azul` / `--primary` (`#103D8F`), `--primary-hover` (`#0C2F70`), `--pisa-rojo` (`#D52B1E`), `--pisa-naranja` (`#F28C00`), `--ring` (`#3D6FD1`).
-- **Superficies y texto**: `--sidebar` (`#0B2453`), `--sidebar-active` (`#163570`), `--sidebar-muted` (`#C2D4F8`), `--background` (`#F4F6FA`), `--card` (`#FFFFFF`), `--card-header` (`#F8FAFD`), `--secondary` (`#E8EDF6`), `--accent` (`#E5ECF8`), `--foreground` (`#0F1B2D`), `--muted-foreground` (`#55617A`).
+- **Marca y acciones**: `--pisa-azul` / `--primary` (`#00559D`), `--primary-hover` (`#004078`), `--pisa-celeste` (`#2EAFFF`), `--pisa-hielo` (`#E0F5FC`), `--ring` (`#0077CC`).
+- **Superficies y texto**: `--sidebar` (`#003B70`), `--sidebar-active` (`#00559D`), `--sidebar-muted` (`#BFE3FA`), `--background` (`#F4F6FA`), `--card` (`#FFFFFF`), `--card-header` (`#F8FAFD`), `--secondary` (`#E6F2FA`), `--accent` (`#E0F5FC`), `--foreground` (`#0F1B2D`), `--muted-foreground` (`#55617A`).
 - **Bordes**: `--border` (`#DAE1EC`, divisores) y `--input-border` (`#7A869A`, bordes de controles interactivos >= 3:1 WCAG AA).
 - **Estados semánticos**: `--success` (`#1C7A4C`), `--warning` (`#F28C00` / `--warning-text` `#8A4700`), `--destructive` (`#C8261B`), más variantes `*-subtle`, `*-border` y `*-text`.
 

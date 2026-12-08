@@ -2,13 +2,13 @@
 
 :root {
   color-scheme: light;
-  --pisa-azul: #103D8F;
-  --pisa-rojo: #D52B1E;
-  --pisa-naranja: #F28C00;
-  --sidebar: #0B2453;
+  --pisa-azul: #00559D;
+  --pisa-celeste: #2EAFFF;
+  --pisa-hielo: #E0F5FC;
+  --sidebar: #003B70;
   --sidebar-foreground: #FFFFFF;
-  --sidebar-muted: #C2D4F8;
-  --sidebar-active: #163570;
+  --sidebar-muted: #BFE3FA;
+  --sidebar-active: #00559D;
   --background: #F4F6FA;
   --card: #FFFFFF;
   --card-header: #F8FAFD;
@@ -16,10 +16,10 @@
   --muted-foreground: #55617A;
   --border: #DAE1EC;
   --input-border: #7A869A;
-  --primary: #103D8F;
-  --primary-hover: #0C2F70;
-  --secondary: #E8EDF6;
-  --accent: #E5ECF8;
+  --primary: #00559D;
+  --primary-hover: #004078;
+  --secondary: #E6F2FA;
+  --accent: #E0F5FC;
   --destructive: #C8261B;
   --destructive-subtle: #FEF2F2;
   --destructive-border: #FECACA;
@@ -35,7 +35,7 @@
   --info-subtle: #EFF6FF;
   --info-border: #BFDBFE;
   --info-text: #1E40AF;
-  --ring: #3D6FD1;
+  --ring: #0077CC;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -51,13 +51,13 @@
   --sidebar-accent: var(--sidebar-active);
   --sidebar-accent-foreground: var(--sidebar-foreground);
   --sidebar-border: rgba(255, 255, 255, 0.15);
-  --sidebar-ring: #93C5FD;
+  --sidebar-ring: #7CD1FF;
 }
 
 @theme inline {
   --color-pisa-azul: var(--pisa-azul);
-  --color-pisa-rojo: var(--pisa-rojo);
-  --color-pisa-naranja: var(--pisa-naranja);
+  --color-pisa-celeste: var(--pisa-celeste);
+  --color-pisa-hielo: var(--pisa-hielo);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);

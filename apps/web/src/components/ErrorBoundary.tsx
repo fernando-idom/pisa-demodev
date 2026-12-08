@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { RotateCw } from 'lucide-react';
-import { PisaHexMark } from './PisaLogo';
+import { PisaLogo } from './PisaLogo';
 import { Button } from './ui/button';
 import { Card } from './ui/card';
 
@@ -37,9 +37,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <main role="alert" className="w-full max-w-md">
           <Card className="p-8 gap-5 shadow-sm">
             <div className="flex items-center gap-3">
-              <PisaHexMark size={32} />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground leading-tight">PiSA Texcoco</p>
+              <PisaLogo height={36} />
+              <div className="min-w-0 border-l border-border pl-3">
+                <p className="text-sm font-semibold text-foreground leading-tight">Planta Texcoco</p>
                 <p className="text-sm-pisa text-muted-foreground leading-tight">
                   Gestor de documentos
                 </p>

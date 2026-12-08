@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import type { AuthUser } from '@pisa/shared';
-import { PisaHexCluster, PisaHexMark } from '../components/PisaLogo';
+import { PisaHexCluster, PisaLogo } from '../components/PisaLogo';
 import { Alert } from '../components/ui/alert';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -46,11 +46,11 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
         data-surface="dark"
         className="hidden lg:flex flex-col justify-between p-12 bg-sidebar text-sidebar-foreground relative overflow-hidden"
       >
-        <div className="flex items-center gap-3 relative z-10">
-          <PisaHexMark size={32} onDark />
-          <div>
-            <p className="font-semibold text-base leading-tight">PiSA Farmacéutica</p>
-            <p className="text-xs text-sidebar-muted">Planta PiSA Texcoco</p>
+        <div className="flex items-center gap-3.5 relative z-10">
+          <PisaLogo height={44} onDark />
+          <div className="border-l border-white/20 pl-3.5">
+            <p className="font-semibold text-sm leading-tight">Planta Texcoco</p>
+            <p className="text-xs text-sidebar-muted">Gestor de impresión</p>
           </div>
         </div>
 
@@ -76,10 +76,10 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
 
       <main className="flex items-center justify-center p-4 sm:p-10">
         <Card className="w-full max-w-md p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 lg:hidden mb-6">
-            <PisaHexMark size={28} />
-            <span className="font-semibold text-sm text-foreground">
-              PiSA Texcoco · Gestor de Impresión
+          <div className="flex items-center gap-3 lg:hidden mb-6">
+            <PisaLogo height={32} />
+            <span className="border-l border-border pl-3 font-semibold text-sm text-foreground">
+              Planta Texcoco · Gestor de Impresión
             </span>
           </div>
 
