@@ -32,6 +32,8 @@ COPY --chown=node:node --from=builder /app/apps/api/package.json ./apps/api/
 COPY --chown=node:node --from=builder /app/apps/api/prisma ./apps/api/prisma
 COPY --chown=node:node --from=builder /app/apps/api/dist ./apps/api/dist
 
+RUN mkdir -p /app/data && chown -R node:node /app/data
+
 USER node
 EXPOSE 8080
 CMD ["node", "apps/api/dist/main.js"]
