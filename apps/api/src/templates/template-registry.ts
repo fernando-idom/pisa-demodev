@@ -3,8 +3,8 @@ import type {
   ClientType,
   DocumentDescriptor,
   DocumentTemplateId,
+  LegalRepresentative,
   NormalizedDelivery,
-  ShiftRepresentative,
 } from '@pisa/shared';
 import imssCartasEntregaTemplate from './definitions/imss-cartas-entrega.template.json';
 import bienestarCartasEntregaTemplate from './definitions/bienestar-cartas-entrega.template.json';
@@ -160,7 +160,7 @@ export function buildPdfmeTemplate(templateId: DocumentTemplateId): Template {
 
 function buildImssPdfmeInput(
   delivery: NormalizedDelivery,
-  shift: ShiftRepresentative,
+  representative: Pick<LegalRepresentative, 'representativeName'>,
 ): Record<string, string> {
   const rows = delivery.items.map((item) => [
     formatImssClave(item.materialCode),
@@ -174,9 +174,11 @@ function buildImssPdfmeInput(
   const emissionPlace = process.env.EMISSION_PLACE?.trim() || 'Guadalajara, Jal.';
   const societyUpper = delivery.societyName.toUpperCase();
   const recipientLine = [delivery.sapClientId, delivery.destinationName].filter(Boolean).join(' ');
-  const repNameUpper = shift.representativeName.toUpperCase();
+  const repNameUpper = representative.representativeName.toUpperCase();
   const orderBlock = `PEDIDO\n${delivery.orderNumber}`;
-  const orderRefBlock = delivery.orderReference ?? '';
+  const orderRefBlock =
+    delivery.orderReference ||
+    (delivery.remissionNumber ? `REMISIÓN ${delivery.remissionNumber}` : '');
   const placeAndDate = `${emissionPlace}, a ${formatImssShortDate(delivery.deliveryDate)}`;
   const itemsTable = JSON.stringify(rows);
 
@@ -234,15 +236,15 @@ function buildImssPdfmeInput(
 
 function buildBienestarPdfmeInput(
   delivery: NormalizedDelivery,
-  shift: ShiftRepresentative,
+  representative: Pick<LegalRepresentative, 'representativeName'>,
 ): Record<string, string> {
   const emissionPlace = process.env.EMISSION_PLACE?.trim() || 'Guadalajara, Jal.';
-  // shortcut: teléfono y correo del representante salen de env/default hasta agregarlos a ShiftRepresentative en mantenimiento (F26/F27).
+  // shortcut: teléfono y correo del representante salen de env/default hasta agregarlos a LegalRepresentative en mantenimiento (F26/F27).
   const contactPhone = process.env.REPRESENTATIVE_PHONE?.trim() || '5533327972';
   const contactEmail = process.env.REPRESENTATIVE_EMAIL?.trim() || 'amoreno@pisa.com.mx';
 
   const societyUpper = delivery.societyName.toUpperCase();
-  const repNameUpper = shift.representativeName.toUpperCase();
+  const repNameUpper = representative.representativeName.toUpperCase();
   const supplyOrder = delivery.supplyOrder ?? '';
   const remissionNumber = delivery.remissionNumber ?? '';
   const clues = delivery.clues ?? '';
@@ -346,9 +348,9 @@ function buildBienestarPdfmeInput(
 export function buildPdfmeInput(
   templateId: DocumentTemplateId,
   delivery: NormalizedDelivery,
-  shift: ShiftRepresentative,
+  representative: Pick<LegalRepresentative, 'representativeName'>,
 ): Record<string, string> {
   return templateId === 'imss_cartas_entrega'
-    ? buildImssPdfmeInput(delivery, shift)
-    : buildBienestarPdfmeInput(delivery, shift);
+    ? buildImssPdfmeInput(delivery, representative)
+    : buildBienestarPdfmeInput(delivery, representative);
 }

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type SetStateAction } from 'react';
-import { LogOut, Printer, SlidersHorizontal } from 'lucide-react';
+import { LogOut, Printer, SlidersHorizontal, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import type {
   AuthUser,
   HealthResponse,
   NormalizedDelivery,
-  ShiftRepresentative,
+  SapCenter,
 } from '@pisa/shared';
 import { PisaLogo } from './components/PisaLogo';
 import { Avatar, AvatarFallback } from './components/ui/avatar';
@@ -28,12 +28,20 @@ import {
 } from './components/ui/sidebar';
 import { Skeleton } from './components/ui/skeleton';
 import { StatusBadge, StatusHex } from './components/ui/status-hex';
-import { api, ApiError, getStoredToken, registerUnauthorizedHandler, setStoredToken, TOKEN_KEY } from './lib/api';
+import {
+  api,
+  ApiError,
+  AUTH_SYNC_KEY,
+  clearLegacyStoredToken,
+  notifyAuthSync,
+  registerUnauthorizedHandler,
+} from './lib/api';
 import { LoginPage } from './pages/LoginPage';
 import { MaintenancePage } from './pages/MaintenancePage';
 import { PrintDeliveryPage } from './pages/PrintDeliveryPage';
+import { PrintMarbetesPage } from './pages/PrintMarbetesPage';
 
-type Section = 'print' | 'maintenance';
+type Section = 'print' | 'marbetes' | 'maintenance';
 type HealthStatus = 'loading' | 'ok' | 'offline';
 
 const QUEUE_KEY = 'pisa_queue_numbers';
@@ -126,6 +134,18 @@ function AppSidebar({
 
               <SidebarMenuItem>
                 <SidebarMenuButton
+                  isActive={section === 'marbetes'}
+                  aria-current={section === 'marbetes' ? 'page' : undefined}
+                  onClick={() => handleNavigate('marbetes')}
+                  className="h-auto min-h-11 px-3 py-2 text-sm font-medium text-sidebar-muted hover:bg-sidebar-accent/75 hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:ring-1 data-[active=true]:ring-white/20 [&>span:last-child]:whitespace-normal [&>span:last-child]:leading-snug"
+                >
+                  <Tag className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Imprimir marbetes</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+
+              <SidebarMenuItem>
+                <SidebarMenuButton
                   isActive={section === 'maintenance'}
                   aria-current={section === 'maintenance' ? 'page' : undefined}
                   onClick={() => handleNavigate('maintenance')}
@@ -180,8 +200,9 @@ export function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [healthStatus, setHealthStatus] = useState<HealthStatus>('loading');
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [activeShift, setActiveShift] = useState<ShiftRepresentative | null>(null);
+  const [centers, setCenters] = useState<SapCenter[]>([]);
   const [section, setSection] = useState<Section>('print');
+  const [marbeteTargetDelivery, setMarbeteTargetDelivery] = useState<string | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
 
@@ -218,8 +239,9 @@ export function App() {
     queueHydratedRef.current = false;
     clearSessionQueue();
     setUser(null);
-    setActiveShift(null);
+    setCenters([]);
     setSessionMessage(message);
+    setMarbeteTargetDelivery(null);
     setDeliveries([]);
     setSelected(new Set());
     setPrintedNumbers(new Set());
@@ -227,6 +249,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    clearLegacyStoredToken();
     void refreshHealth();
 
     registerUnauthorizedHandler(() => {
@@ -236,16 +259,16 @@ export function App() {
     let syncSeq = 0;
     // Sync logout or account switches performed in another same-origin tab.
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== TOKEN_KEY && e.key !== null) return;
+      if (e.key !== AUTH_SYNC_KEY && e.key !== null) return;
       const seq = ++syncSeq;
       resetClientSession(null);
-      if (!e.newValue) {
+      if (!e.newValue || e.newValue.startsWith('logout:')) {
         setCheckingSession(false);
         return;
       }
       setCheckingSession(true);
       api
-        .me()
+        .me({ silentAuth: true })
         .then((u) => {
           if (syncSeq === seq) setUser(u);
         })
@@ -266,24 +289,14 @@ export function App() {
       registerUnauthorizedHandler(null);
     };
 
-    if (!getStoredToken()) {
-      resetClientSession(null);
-      setCheckingSession(false);
-      return cleanup;
-    }
-
     const initSeq = ++syncSeq;
     api
-      .me()
+      .me({ silentAuth: true })
       .then((u) => {
         if (syncSeq === initSeq) setUser(u);
       })
-      .catch((err) => {
-        if (syncSeq !== initSeq) return;
-        setStoredToken(null);
-        if (!(err instanceof ApiError && err.status === 401)) {
-          resetClientSession(null);
-        }
+      .catch(() => {
+        if (syncSeq === initSeq) resetClientSession(null);
       })
       .finally(() => {
         if (syncSeq === initSeq) setCheckingSession(false);
@@ -292,16 +305,23 @@ export function App() {
     return cleanup;
   }, [refreshHealth, resetClientSession]);
 
+  const refreshCenters = useCallback(async () => {
+    try {
+      const list = await api.listCenters();
+      setCenters(list);
+    } catch {
+      // Best-effort header sync
+    }
+  }, []);
+
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
 
     api
-      .listShifts()
+      .listCenters()
       .then((list) => {
-        if (!cancelled) {
-          setActiveShift(list.find((s) => s.isActive) ?? list[0] ?? null);
-        }
+        if (!cancelled) setCenters(list);
       })
       .catch(() => {});
 
@@ -367,6 +387,8 @@ export function App() {
       document.title = 'Iniciar sesión · PiSA Texcoco';
     } else if (section === 'print') {
       document.title = 'Imprimir entrega · PiSA Texcoco';
+    } else if (section === 'marbetes') {
+      document.title = 'Imprimir marbetes · PiSA Texcoco';
     } else {
       document.title = 'Tablas de mantenimiento · PiSA Texcoco';
     }
@@ -402,6 +424,11 @@ export function App() {
     });
   }, []);
 
+  const handleOpenMarbetes = useCallback((deliveryNumber: string) => {
+    setMarbeteTargetDelivery(deliveryNumber);
+    setSection('marbetes');
+  }, []);
+
   const handleAddressesChanged = useCallback(async () => {
     const currentNumbers = deliveriesRef.current.map((d) => d.deliveryNumber);
     if (currentNumbers.length === 0) return;
@@ -422,7 +449,8 @@ export function App() {
   }
 
   function handleLogout() {
-    setStoredToken(null);
+    void api.logout().catch(() => {});
+    notifyAuthSync('logout');
     resetClientSession(null);
   }
 
@@ -477,6 +505,15 @@ export function App() {
   }
 
   const userInitials = getUserInitials(user.name);
+  const selectedDeliveries = deliveries.filter((d) => selected.has(d.deliveryNumber));
+  const orderedQueue = [
+    ...selectedDeliveries,
+    ...deliveries.filter((d) => !selected.has(d.deliveryNumber)),
+  ];
+  const activeMarbeteDelivery =
+    marbeteTargetDelivery && orderedQueue.some((d) => d.deliveryNumber === marbeteTargetDelivery)
+      ? marbeteTargetDelivery
+      : (orderedQueue[0]?.deliveryNumber ?? null);
 
   return (
     <SidebarProvider style={{ '--sidebar-width': '14.25rem' } as CSSProperties}>
@@ -535,19 +572,43 @@ export function App() {
             )}
           </div>
 
-          {activeShift && (
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">{activeShift.label}</span>
-              <span>({activeShift.schedule})</span>
-              <span aria-hidden="true" className="text-border">·</span>
-              <span>
-                Firma:{' '}
-                <strong className="font-semibold text-foreground">
-                  {activeShift.representativeName}
-                </strong>
-              </span>
-            </p>
-          )}
+          {(() => {
+            const missingCount = centers.filter((c) => !c.representativeId).length;
+            if (centers.length === 0) {
+              return (
+                <p className="text-xs text-muted-foreground">
+                  EW56 Texcoco · Sin centros configurados
+                </p>
+              );
+            }
+            if (missingCount > 0) {
+              return (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setSection('maintenance')}
+                  className="h-auto px-1.5 py-1 hover:bg-warning-subtle/60"
+                >
+                  <StatusBadge
+                    tone="warning"
+                    label={`${missingCount} ${missingCount === 1 ? 'centro sin apoderado' : 'centros sin apoderado'}`}
+                  />
+                </Button>
+              );
+            }
+            return (
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <StatusHex tone="success" size={9} />
+                <span>
+                  EW56 Texcoco ·{' '}
+                  <strong className="font-semibold text-foreground font-mono-code">
+                    {centers.length}/{centers.length}
+                  </strong>{' '}
+                  centros con apoderado
+                </span>
+              </p>
+            );
+          })()}
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
@@ -562,13 +623,21 @@ export function App() {
               recentDeliveries={recentDeliveries}
               onAddRecent={handleAddRecent}
               isMockMode={isMockMode}
-              activeShift={activeShift}
               healthStatus={healthStatus}
               onRetryHealth={refreshHealth}
+              onOpenMarbetes={handleOpenMarbetes}
+            />
+          ) : section === 'marbetes' ? (
+            <PrintMarbetesPage
+              isMockMode={isMockMode}
+              queuedDeliveries={orderedQueue}
+              initialDeliveryNumber={activeMarbeteDelivery}
+              onSelectDelivery={setMarbeteTargetDelivery}
+              onBackToDeliveries={orderedQueue.length > 0 ? () => setSection('print') : undefined}
             />
           ) : (
             <MaintenancePage
-              onShiftChanged={setActiveShift}
+              onCentersChanged={() => void refreshCenters()}
               onAddressesChanged={handleAddressesChanged}
             />
           )}

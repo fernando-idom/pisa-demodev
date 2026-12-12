@@ -4,15 +4,20 @@ import type {
   BatchLookupResponse,
   DocumentTemplateId,
   HealthResponse,
+  LegalRepresentative,
   LoginResponse,
+  MarbeteDelivery,
   NormalizedDelivery,
-  ShiftCode,
-  ShiftRepresentative,
-  UpdateShiftRepresentative,
+  PrintMarbetesRequest,
+  SapCenter,
+  UpdateSapCenter,
   UpsertAlternateAddress,
+  UpsertLegalRepresentative,
+  UpsertSapCenter,
 } from '@pisa/shared';
 
-export const TOKEN_KEY = 'pisa_print_token';
+export const AUTH_SYNC_KEY = 'pisa_auth_sync';
+const LEGACY_TOKEN_KEY = 'pisa_print_token';
 
 let unauthorizedHandler: (() => void) | null = null;
 
@@ -20,13 +25,20 @@ export function registerUnauthorizedHandler(fn: (() => void) | null): void {
   unauthorizedHandler = fn;
 }
 
-export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+export function clearLegacyStoredToken(): void {
+  try {
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
-export function setStoredToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+export function notifyAuthSync(event: 'login' | 'logout'): void {
+  try {
+    localStorage.setItem(AUTH_SYNC_KEY, `${event}:${Date.now()}`);
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 export class ApiError extends Error {
@@ -52,32 +64,31 @@ export interface TriggerPrintResult {
 
 async function safeFetch(url: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetch(url, init);
+    return await fetch(url, { ...init, credentials: 'same-origin' });
   } catch {
     throw new ApiError(0, 'No hay conexión con el servidor. Verifica la red e intenta de nuevo.');
   }
 }
 
-function handleUnauthorized(url: string, status: number): void {
-  if (status === 401 && !url.endsWith('/auth/login')) {
-    setStoredToken(null);
+function handleUnauthorized(url: string, status: number, skipUnauthorizedHandler = false): void {
+  if (status === 401 && !url.endsWith('/auth/login') && !skipUnauthorizedHandler) {
     unauthorizedHandler?.();
   }
 }
 
-async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const token = getStoredToken();
+async function requestJson<T>(
+  url: string,
+  init: RequestInit = {},
+  options?: { skipUnauthorizedHandler?: boolean },
+): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
 
   const res = await safeFetch(url, { ...init, headers });
   if (!res.ok) {
-    handleUnauthorized(url, res.status);
+    handleUnauthorized(url, res.status, options?.skipUnauthorizedHandler);
     let msg = `Error HTTP ${res.status}`;
     try {
       const data = await res.json();
@@ -91,9 +102,7 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
 }
 
 async function requestPdf(url: string, body: unknown): Promise<PdfResponse> {
-  const token = getStoredToken();
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await safeFetch(url, {
     method: 'POST',
@@ -218,7 +227,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     }),
-  me: () => requestJson<AuthUser>('/api/v1/auth/me'),
+  logout: () =>
+    requestJson<{ ok: boolean }>(
+      '/api/v1/auth/logout',
+      { method: 'POST' },
+      { skipUnauthorizedHandler: true },
+    ),
+  me: (options?: { silentAuth?: boolean }) =>
+    requestJson<AuthUser>(
+      '/api/v1/auth/me',
+      {},
+      { skipUnauthorizedHandler: options?.silentAuth },
+    ),
 
   lookupDeliveries: (deliveryNumbers: string[]) =>
     requestJson<BatchLookupResponse>('/api/v1/deliveries/lookup', {
@@ -246,6 +266,13 @@ export const api = {
   printSingle: (deliveryNumber: string, templateId: DocumentTemplateId) =>
     requestPdf('/api/v1/print/single', { deliveryNumber, templateId }),
 
+  getMarbeteDelivery: (deliveryNumber: string) =>
+    requestJson<MarbeteDelivery>(
+      `/api/v1/deliveries/${encodeURIComponent(deliveryNumber)}/marbete`,
+    ),
+  printMarbetes: (payload: PrintMarbetesRequest) =>
+    requestPdf('/api/v1/print/marbetes', payload),
+
   listAddresses: () => requestJson<AlternateAddress[]>('/api/v1/maintenance/addresses'),
   createAddress: (data: UpsertAlternateAddress) =>
     requestJson<AlternateAddress>('/api/v1/maintenance/addresses', {
@@ -262,14 +289,44 @@ export const api = {
       method: 'DELETE',
     }),
 
-  listShifts: () => requestJson<ShiftRepresentative[]>('/api/v1/maintenance/shifts'),
-  updateShift: (shiftCode: ShiftCode, data: UpdateShiftRepresentative) =>
-    requestJson<ShiftRepresentative>(`/api/v1/maintenance/shifts/${shiftCode}`, {
+  listCenters: () => requestJson<SapCenter[]>('/api/v1/maintenance/centers'),
+  createCenter: (data: UpsertSapCenter) =>
+    requestJson<SapCenter>('/api/v1/maintenance/centers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateCenter: (code: string, data: UpdateSapCenter) =>
+    requestJson<SapCenter>(`/api/v1/maintenance/centers/${encodeURIComponent(code)}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
-  activateShift: (shiftCode: ShiftCode) =>
-    requestJson<ShiftRepresentative>(`/api/v1/maintenance/shifts/${shiftCode}/activate`, {
+  assignCenterRepresentative: (code: string, representativeId: string | null) =>
+    requestJson<SapCenter>(
+      `/api/v1/maintenance/centers/${encodeURIComponent(code)}/representative`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ representativeId }),
+      },
+    ),
+  deleteCenter: (code: string) =>
+    requestJson<{ deleted: boolean }>(`/api/v1/maintenance/centers/${encodeURIComponent(code)}`, {
+      method: 'DELETE',
+    }),
+
+  listRepresentatives: () =>
+    requestJson<LegalRepresentative[]>('/api/v1/maintenance/representatives'),
+  createRepresentative: (data: UpsertLegalRepresentative) =>
+    requestJson<LegalRepresentative>('/api/v1/maintenance/representatives', {
       method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateRepresentative: (id: string, data: UpsertLegalRepresentative) =>
+    requestJson<LegalRepresentative>(`/api/v1/maintenance/representatives/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteRepresentative: (id: string) =>
+    requestJson<{ deleted: boolean }>(`/api/v1/maintenance/representatives/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
     }),
 };

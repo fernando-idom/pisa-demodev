@@ -2,16 +2,50 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type {
-  AlternateAddress,
-  PrintLogEntry,
-  ShiftCode,
-  ShiftRepresentative,
-  UpdateShiftRepresentative,
-  UpsertAlternateAddress,
+import {
+  ALLOWED_PLANT_CODE,
+  DEFAULT_CENTER_CODE,
+  type AlternateAddress,
+  type LegalRepresentative,
+  type PrintLogEntry,
+  type SapCenter,
+  type UpdateSapCenter,
+  type UpsertAlternateAddress,
+  type UpsertLegalRepresentative,
+  type UpsertSapCenter,
 } from '@pisa/shared';
 import { hashPassword } from '../auth/password.util';
-import { DEFAULT_ADDRESSES, DEFAULT_SHIFTS, getDefaultUsers } from './default-seed';
+import {
+  DEFAULT_ADDRESSES,
+  DEFAULT_CENTERS,
+  DEFAULT_REPRESENTATIVES,
+  getDefaultUsers,
+} from './default-seed';
+
+const LEGACY_SHIFT_REP_ID_RE = /^(shift-|rep-(mat|ves|noc|1093)-)/;
+const PREVIOUS_EIGHT_CENTER_CODES = new Set([
+  'DN16',
+  '1093',
+  'DA23',
+  '1163',
+  'DF03',
+  '3501',
+  'MN02',
+  '3001',
+]);
+const OLD_CENTER_NAMES = new Set([
+  'Almacén General PISA Texcoco',
+  'PiSA Texcoco',
+  'Almacén General PiSA Texcoco',
+  'PiSA Tlajomulco',
+  'Almacén PiSA Tlajomulco',
+  'Almacén General AMSA',
+  'Almacén General Dist. AMSA',
+  'Almacén General IARE',
+  'Almacén General Dist. IARE',
+  'Almacén General DIMESA',
+  'Almacén General Dist. DIMESA',
+]);
 
 export interface StoredUser {
   id: string;
@@ -69,7 +103,7 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: new (path: string) => SqliteDb };
     const rawUrl = process.env.DATABASE_URL || 'file:./data/pisa.sqlite';
     const filePath = rawUrl === ':memory:' ? ':memory:' : resolve(rawUrl.replace(/^file:/, ''));
@@ -104,15 +138,19 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
         override_address TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
-      CREATE TABLE IF NOT EXISTS shift_representatives (
-        shift_code TEXT PRIMARY KEY,
-        label TEXT NOT NULL,
-        schedule TEXT NOT NULL,
+      CREATE TABLE IF NOT EXISTS legal_representatives (
+        id TEXT PRIMARY KEY,
         representative_name TEXT NOT NULL,
         role_title TEXT NOT NULL,
-        notary_power TEXT NOT NULL DEFAULT '',
         seal_code TEXT NOT NULL DEFAULT '',
-        is_active INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS sap_centers (
+        code TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        society_name TEXT NOT NULL,
+        erp_system TEXT NOT NULL DEFAULT '',
+        representative_id TEXT,
         updated_at TEXT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS print_logs (
@@ -131,6 +169,14 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
         updated_at TEXT NOT NULL
       );
     `);
+
+    const centerCols = this.sqlite!.prepare('PRAGMA table_info(sap_centers)').all();
+    if (centerCols.length > 0 && !centerCols.some((c) => c.name === 'representative_id')) {
+      this.sqlite!.exec('ALTER TABLE sap_centers ADD COLUMN representative_id TEXT;');
+    }
+    this.sqlite!.exec(
+      'CREATE INDEX IF NOT EXISTS idx_sap_centers_rep ON sap_centers(representative_id);',
+    );
   }
 
   private seedSqliteIfEmpty(): void {
@@ -147,25 +193,97 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    const shiftCount = Number(db.prepare('SELECT COUNT(*) as c FROM shift_representatives').get()?.c ?? 0);
-    if (shiftCount === 0) {
-      const stmt = db.prepare(
-        `INSERT INTO shift_representatives
-          (shift_code, label, schedule, representative_name, role_title, notary_power, seal_code, is_active, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    const existingCenters = db
+      .prepare('SELECT code, name, representative_id FROM sap_centers')
+      .all();
+
+    const shouldUpgradeDefaultCenters =
+      existingCenters.length === 0 ||
+      (existingCenters.length <= 8 &&
+        existingCenters.every((c) => PREVIOUS_EIGHT_CENTER_CODES.has(String(c.code))));
+
+    if (shouldUpgradeDefaultCenters) {
+      const upsertRep = db.prepare(
+        `INSERT INTO legal_representatives (id, representative_name, role_title, seal_code, updated_at)
+         VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           representative_name = excluded.representative_name,
+           role_title = excluded.role_title,
+           seal_code = excluded.seal_code,
+           updated_at = excluded.updated_at`,
       );
-      for (const s of DEFAULT_SHIFTS) {
-        stmt.run(
-          s.shiftCode,
-          s.label,
-          s.schedule,
-          s.representativeName,
-          s.roleTitle,
-          s.notaryPower,
-          s.sealCode,
-          s.isActive ? 1 : 0,
-          now,
+      for (const rep of DEFAULT_REPRESENTATIVES) {
+        upsertRep.run(rep.id, rep.representativeName, rep.roleTitle, rep.sealCode, now);
+      }
+
+      const defaultRepByName = new Map(
+        DEFAULT_REPRESENTATIVES.map((r) => [r.representativeName.toLowerCase(), r.id]),
+      );
+      const defaultCenterRepByCode = new Map(
+        DEFAULT_CENTERS.map((c) => [c.code, c.representativeId]),
+      );
+      const allReps = db
+        .prepare('SELECT id, representative_name FROM legal_representatives')
+        .all();
+      const legacyReps = allReps.filter((r) => LEGACY_SHIFT_REP_ID_RE.test(String(r.id)));
+
+      if (legacyReps.length > 0) {
+        const legacyNameById = new Map(
+          legacyReps.map((r) => [String(r.id), String(r.representative_name)]),
         );
+        const updateCenterRep = db.prepare(
+          'UPDATE sap_centers SET representative_id = ?, updated_at = ? WHERE code = ?',
+        );
+        for (const c of existingCenters) {
+          const curRepId = c.representative_id ? String(c.representative_id) : null;
+          if (!curRepId || !LEGACY_SHIFT_REP_ID_RE.test(curRepId)) continue;
+          const legacyName = legacyNameById.get(curRepId)?.toLowerCase() ?? '';
+          const mappedRepId =
+            defaultRepByName.get(legacyName) ??
+            defaultCenterRepByCode.get(String(c.code)) ??
+            null;
+          updateCenterRep.run(mappedRepId, now, String(c.code));
+        }
+
+        const deleteLegacyRep = db.prepare('DELETE FROM legal_representatives WHERE id = ?');
+        for (const r of legacyReps) {
+          deleteLegacyRep.run(String(r.id));
+        }
+      }
+
+      const repIdSet = new Set(
+        db
+          .prepare('SELECT id FROM legal_representatives')
+          .all()
+          .map((r) => String(r.id)),
+      );
+      const refreshedCenters = db
+        .prepare('SELECT code, name, representative_id FROM sap_centers')
+        .all();
+      const byCode = new Map(refreshedCenters.map((c) => [String(c.code), c]));
+
+      const insertCenter = db.prepare(
+        `INSERT INTO sap_centers (code, name, society_name, erp_system, representative_id, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      );
+      const updateCenter = db.prepare(
+        `UPDATE sap_centers
+         SET name = ?, representative_id = ?, updated_at = ?
+         WHERE code = ?`,
+      );
+
+      for (const c of DEFAULT_CENTERS) {
+        const prev = byCode.get(c.code);
+        const fallbackRepId =
+          c.representativeId && repIdSet.has(c.representativeId) ? c.representativeId : null;
+        if (!prev) {
+          insertCenter.run(c.code, c.name, c.societyName, c.erpSystem, fallbackRepId, now);
+        } else {
+          const nextName = OLD_CENTER_NAMES.has(String(prev.name)) ? c.name : String(prev.name);
+          const prevRepId = prev.representative_id ? String(prev.representative_id) : null;
+          const nextRepId = prevRepId && repIdSet.has(prevRepId) ? prevRepId : fallbackRepId;
+          updateCenter.run(nextName, nextRepId, now, c.code);
+        }
       }
     }
 
@@ -196,12 +314,100 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
         });
       }
     }
-    const shiftCount = await this.prisma.shiftRepresentative.count();
-    if (shiftCount === 0) {
-      for (const s of DEFAULT_SHIFTS) {
-        await this.prisma.shiftRepresentative.create({ data: s });
+
+    const existingCenters = await this.prisma.sapCenter.findMany({
+      select: { code: true, name: true, representativeId: true },
+    });
+
+    const shouldUpgradeDefaultCenters =
+      existingCenters.length === 0 ||
+      (existingCenters.length <= 8 &&
+        existingCenters.every((c: { code: string }) => PREVIOUS_EIGHT_CENTER_CODES.has(c.code)));
+
+    if (shouldUpgradeDefaultCenters) {
+      for (const rep of DEFAULT_REPRESENTATIVES) {
+        await this.prisma.legalRepresentative.upsert({
+          where: { id: rep.id },
+          update: {
+            representativeName: rep.representativeName,
+            roleTitle: rep.roleTitle,
+            sealCode: rep.sealCode,
+          },
+          create: rep,
+        });
+      }
+
+      const defaultRepByName = new Map(
+        DEFAULT_REPRESENTATIVES.map((r) => [r.representativeName.toLowerCase(), r.id]),
+      );
+      const defaultCenterRepByCode = new Map(
+        DEFAULT_CENTERS.map((c) => [c.code, c.representativeId]),
+      );
+      const allReps: Array<{ id: string; representativeName: string }> =
+        await this.prisma.legalRepresentative.findMany({
+          select: { id: true, representativeName: true },
+        });
+      const legacyReps = allReps.filter((r) => LEGACY_SHIFT_REP_ID_RE.test(r.id));
+
+      if (legacyReps.length > 0) {
+        const legacyNameById = new Map(legacyReps.map((r) => [r.id, r.representativeName]));
+        for (const c of existingCenters as Array<{
+          code: string;
+          name: string;
+          representativeId: string | null;
+        }>) {
+          if (!c.representativeId || !LEGACY_SHIFT_REP_ID_RE.test(c.representativeId)) continue;
+          const legacyName = legacyNameById.get(c.representativeId)?.toLowerCase() ?? '';
+          const mappedRepId =
+            defaultRepByName.get(legacyName) ?? defaultCenterRepByCode.get(c.code) ?? null;
+          await this.prisma.sapCenter.update({
+            where: { code: c.code },
+            data: { representativeId: mappedRepId },
+          });
+        }
+
+        await this.prisma.legalRepresentative.deleteMany({
+          where: { id: { in: legacyReps.map((r) => r.id) } },
+        });
+      }
+
+      const remainingReps: Array<{ id: string }> = await this.prisma.legalRepresentative.findMany({
+        select: { id: true },
+      });
+      const repIdSet = new Set(remainingReps.map((r) => r.id));
+      const refreshedCenters: Array<{ code: string; name: string; representativeId: string | null }> =
+        await this.prisma.sapCenter.findMany({
+          select: { code: true, name: true, representativeId: true },
+        });
+      const byCode = new Map(refreshedCenters.map((c) => [c.code, c]));
+
+      for (const c of DEFAULT_CENTERS) {
+        const prev = byCode.get(c.code);
+        const fallbackRepId =
+          c.representativeId && repIdSet.has(c.representativeId) ? c.representativeId : null;
+        if (!prev) {
+          await this.prisma.sapCenter.create({
+            data: { ...c, representativeId: fallbackRepId },
+          });
+        } else {
+          const shouldRefreshName = OLD_CENTER_NAMES.has(prev.name);
+          const nextRepId =
+            prev.representativeId && repIdSet.has(prev.representativeId)
+              ? prev.representativeId
+              : fallbackRepId;
+          if (shouldRefreshName || nextRepId !== prev.representativeId) {
+            await this.prisma.sapCenter.update({
+              where: { code: c.code },
+              data: {
+                ...(shouldRefreshName ? { name: c.name } : {}),
+                representativeId: nextRepId,
+              },
+            });
+          }
+        }
       }
     }
+
     const addrCount = await this.prisma.alternateAddress.count();
     if (addrCount === 0) {
       for (const a of DEFAULT_ADDRESSES) {
@@ -320,97 +526,310 @@ export class DataStoreService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  // --- Shift Representatives ---
-  async listShifts(): Promise<ShiftRepresentative[]> {
-    const order: Record<ShiftCode, number> = { MATUTINO: 1, VESPERTINO: 2, NOCTURNO: 3 };
+  // --- SAP Centers ---
+  private sortCenters(list: SapCenter[]): SapCenter[] {
+    return list.sort((a, b) => {
+      const bySociety = a.societyName.localeCompare(b.societyName, 'es');
+      if (bySociety !== 0) return bySociety;
+      const byErp = a.erpSystem.localeCompare(b.erpSystem, 'es');
+      if (byErp !== 0) return byErp;
+      return a.code.localeCompare(b.code, 'es');
+    });
+  }
+
+  private mapSqliteCenter(row: Record<string, unknown>): SapCenter {
+    return {
+      code: String(row.code),
+      name: String(row.name),
+      societyName: String(row.society_name),
+      erpSystem: String(row.erp_system ?? ''),
+      representativeId: row.representative_id ? String(row.representative_id) : null,
+      updatedAt: String(row.updated_at),
+    };
+  }
+
+  private mapPrismaCenter(row: any): SapCenter {
+    return {
+      code: row.code,
+      name: row.name,
+      societyName: row.societyName,
+      erpSystem: row.erpSystem ?? '',
+      representativeId: row.representativeId ?? null,
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  async listCenters(): Promise<SapCenter[]> {
     if (this.engine === 'postgres') {
-      const rows = await this.prisma.shiftRepresentative.findMany();
-      return rows
-        .map((r: any) => ({ ...r, shiftCode: r.shiftCode as ShiftCode, updatedAt: r.updatedAt.toISOString() }))
-        .sort((a: ShiftRepresentative, b: ShiftRepresentative) => order[a.shiftCode] - order[b.shiftCode]);
+      const rows = await this.prisma.sapCenter.findMany();
+      return this.sortCenters(rows.map((r: any) => this.mapPrismaCenter(r)));
     }
-    const rows = this.sqlite!.prepare('SELECT * FROM shift_representatives').all();
-    return rows
-      .map(this.mapSqliteShift)
-      .sort((a, b) => order[a.shiftCode] - order[b.shiftCode]);
+    const rows = this.sqlite!.prepare('SELECT * FROM sap_centers').all();
+    return this.sortCenters(rows.map((r) => this.mapSqliteCenter(r)));
   }
 
-  async getActiveShift(): Promise<ShiftRepresentative> {
-    const shifts = await this.listShifts();
-    return shifts.find((s) => s.isActive) ?? shifts[0];
-  }
-
-  async updateShift(shiftCode: ShiftCode, data: UpdateShiftRepresentative): Promise<ShiftRepresentative | null> {
+  async findCenterByCode(code: string): Promise<SapCenter | null> {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) return null;
     if (this.engine === 'postgres') {
-      const existing = await this.prisma.shiftRepresentative.findUnique({ where: { shiftCode } });
+      const r = await this.prisma.sapCenter.findUnique({ where: { code: normalized } });
+      return r ? this.mapPrismaCenter(r) : null;
+    }
+    const row = this.sqlite!.prepare('SELECT * FROM sap_centers WHERE code = ?').get(normalized);
+    return row ? this.mapSqliteCenter(row) : null;
+  }
+
+  async createCenter(data: UpsertSapCenter): Promise<SapCenter> {
+    const code = data.code.trim().toUpperCase();
+    const repId = data.representativeId?.trim() || null;
+    if (repId) {
+      const rep = await this.findRepresentativeById(repId);
+      if (!rep) throw new Error('REPRESENTATIVE_NOT_FOUND');
+    }
+    const payload = {
+      code,
+      name: data.name.trim(),
+      societyName: data.societyName.trim(),
+      erpSystem: data.erpSystem.trim(),
+      representativeId: repId,
+    };
+    if (this.engine === 'postgres') {
+      const r = await this.prisma.sapCenter.create({ data: payload });
+      return this.mapPrismaCenter(r);
+    }
+    const now = new Date().toISOString();
+    this.sqlite!
+      .prepare(
+        `INSERT INTO sap_centers (code, name, society_name, erp_system, representative_id, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        payload.code,
+        payload.name,
+        payload.societyName,
+        payload.erpSystem,
+        payload.representativeId,
+        now,
+      );
+    return { ...payload, updatedAt: now };
+  }
+
+  async updateCenter(code: string, data: UpdateSapCenter): Promise<SapCenter | null> {
+    const normalized = code.trim().toUpperCase();
+    const hasRepField = data.representativeId !== undefined;
+    const repId = hasRepField ? data.representativeId?.trim() || null : undefined;
+    if (repId) {
+      const rep = await this.findRepresentativeById(repId);
+      if (!rep) throw new Error('REPRESENTATIVE_NOT_FOUND');
+    }
+
+    const payload = {
+      name: data.name.trim(),
+      societyName: data.societyName.trim(),
+      erpSystem: data.erpSystem.trim(),
+      ...(hasRepField ? { representativeId: repId } : {}),
+    };
+
+    if (this.engine === 'postgres') {
+      const existing = await this.prisma.sapCenter.findUnique({ where: { code: normalized } });
       if (!existing) return null;
-      const r = await this.prisma.shiftRepresentative.update({ where: { shiftCode }, data });
-      return { ...r, shiftCode: r.shiftCode as ShiftCode, updatedAt: r.updatedAt.toISOString() };
+      const r = await this.prisma.sapCenter.update({ where: { code: normalized }, data: payload });
+      return this.mapPrismaCenter(r);
     }
-    const existing = this.sqlite!.prepare('SELECT * FROM shift_representatives WHERE shift_code = ?').get(shiftCode);
+    const existing = this.sqlite!.prepare('SELECT * FROM sap_centers WHERE code = ?').get(normalized);
+    if (!existing) return null;
+    const nextRepId = hasRepField
+      ? (repId ?? null)
+      : existing.representative_id
+        ? String(existing.representative_id)
+        : null;
+    const now = new Date().toISOString();
+    this.sqlite!
+      .prepare(
+        `UPDATE sap_centers
+         SET name = ?, society_name = ?, erp_system = ?, representative_id = ?, updated_at = ?
+         WHERE code = ?`,
+      )
+      .run(payload.name, payload.societyName, payload.erpSystem, nextRepId, now, normalized);
+    return {
+      code: normalized,
+      name: payload.name,
+      societyName: payload.societyName,
+      erpSystem: payload.erpSystem,
+      representativeId: nextRepId,
+      updatedAt: now,
+    };
+  }
+
+  async assignCenterRepresentative(
+    code: string,
+    representativeId: string | null,
+  ): Promise<SapCenter | null> {
+    const normalized = code.trim().toUpperCase();
+    const repId = representativeId?.trim() || null;
+    if (repId) {
+      const rep = await this.findRepresentativeById(repId);
+      if (!rep) throw new Error('REPRESENTATIVE_NOT_FOUND');
+    }
+
+    if (this.engine === 'postgres') {
+      const existing = await this.prisma.sapCenter.findUnique({ where: { code: normalized } });
+      if (!existing) return null;
+      const r = await this.prisma.sapCenter.update({
+        where: { code: normalized },
+        data: { representativeId: repId },
+      });
+      return this.mapPrismaCenter(r);
+    }
+    const existing = this.sqlite!.prepare('SELECT code FROM sap_centers WHERE code = ?').get(normalized);
+    if (!existing) return null;
+    const now = new Date().toISOString();
+    this.sqlite!
+      .prepare('UPDATE sap_centers SET representative_id = ?, updated_at = ? WHERE code = ?')
+      .run(repId, now, normalized);
+    return this.findCenterByCode(normalized);
+  }
+
+  async deleteCenter(code: string): Promise<boolean> {
+    const normalized = code.trim().toUpperCase();
+    if (this.engine === 'postgres') {
+      const existing = await this.prisma.sapCenter.findUnique({ where: { code: normalized } });
+      if (!existing) return false;
+      await this.prisma.sapCenter.delete({ where: { code: normalized } });
+      return true;
+    }
+    const existing = this.sqlite!.prepare('SELECT code FROM sap_centers WHERE code = ?').get(normalized);
+    if (!existing) return false;
+    this.sqlite!.prepare('DELETE FROM sap_centers WHERE code = ?').run(normalized);
+    return true;
+  }
+
+  // --- Legal Representatives ---
+  private sortRepresentatives(list: LegalRepresentative[]): LegalRepresentative[] {
+    return list.sort((a, b) => a.representativeName.localeCompare(b.representativeName, 'es'));
+  }
+
+  private mapSqliteRepresentative(row: Record<string, unknown>): LegalRepresentative {
+    return {
+      id: String(row.id),
+      representativeName: String(row.representative_name),
+      roleTitle: String(row.role_title),
+      sealCode: String(row.seal_code ?? ''),
+      updatedAt: String(row.updated_at),
+    };
+  }
+
+  async listRepresentatives(): Promise<LegalRepresentative[]> {
+    if (this.engine === 'postgres') {
+      const rows = await this.prisma.legalRepresentative.findMany();
+      return this.sortRepresentatives(
+        rows.map((r: any) => ({ ...r, updatedAt: r.updatedAt.toISOString() })),
+      );
+    }
+    const rows = this.sqlite!.prepare('SELECT * FROM legal_representatives').all();
+    return this.sortRepresentatives(rows.map((r) => this.mapSqliteRepresentative(r)));
+  }
+
+  async findRepresentativeById(id: string): Promise<LegalRepresentative | null> {
+    const cleaned = id.trim();
+    if (!cleaned) return null;
+    if (this.engine === 'postgres') {
+      const r = await this.prisma.legalRepresentative.findUnique({ where: { id: cleaned } });
+      return r ? { ...r, updatedAt: r.updatedAt.toISOString() } : null;
+    }
+    const row = this.sqlite!.prepare('SELECT * FROM legal_representatives WHERE id = ?').get(cleaned);
+    return row ? this.mapSqliteRepresentative(row) : null;
+  }
+
+  async createRepresentative(data: UpsertLegalRepresentative): Promise<LegalRepresentative> {
+    const payload = {
+      representativeName: data.representativeName.trim(),
+      roleTitle: data.roleTitle.trim(),
+      sealCode: data.sealCode.trim(),
+    };
+    if (this.engine === 'postgres') {
+      const r = await this.prisma.legalRepresentative.create({ data: payload });
+      return { ...r, updatedAt: r.updatedAt.toISOString() };
+    }
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    this.sqlite!
+      .prepare(
+        `INSERT INTO legal_representatives (id, representative_name, role_title, seal_code, updated_at)
+         VALUES (?, ?, ?, ?, ?)`,
+      )
+      .run(id, payload.representativeName, payload.roleTitle, payload.sealCode, now);
+    return { id, ...payload, updatedAt: now };
+  }
+
+  async updateRepresentative(
+    id: string,
+    data: UpsertLegalRepresentative,
+  ): Promise<LegalRepresentative | null> {
+    const payload = {
+      representativeName: data.representativeName.trim(),
+      roleTitle: data.roleTitle.trim(),
+      sealCode: data.sealCode.trim(),
+    };
+    if (this.engine === 'postgres') {
+      const existing = await this.prisma.legalRepresentative.findUnique({ where: { id } });
+      if (!existing) return null;
+      const r = await this.prisma.legalRepresentative.update({ where: { id }, data: payload });
+      return { ...r, updatedAt: r.updatedAt.toISOString() };
+    }
+    const existing = this.sqlite!.prepare('SELECT id FROM legal_representatives WHERE id = ?').get(id);
     if (!existing) return null;
     const now = new Date().toISOString();
     this.sqlite!
       .prepare(
-        `UPDATE shift_representatives
-         SET label = ?, schedule = ?, representative_name = ?, role_title = ?, notary_power = ?, seal_code = ?, updated_at = ?
-         WHERE shift_code = ?`,
+        `UPDATE legal_representatives
+         SET representative_name = ?, role_title = ?, seal_code = ?, updated_at = ?
+         WHERE id = ?`,
       )
-      .run(
-        data.label,
-        data.schedule,
-        data.representativeName,
-        data.roleTitle,
-        data.notaryPower,
-        data.sealCode,
-        now,
-        shiftCode,
-      );
-    const updated = this.sqlite!.prepare('SELECT * FROM shift_representatives WHERE shift_code = ?').get(shiftCode)!;
-    return this.mapSqliteShift(updated);
+      .run(payload.representativeName, payload.roleTitle, payload.sealCode, now, id);
+    return { id, ...payload, updatedAt: now };
   }
 
-  async activateShift(shiftCode: ShiftCode): Promise<ShiftRepresentative | null> {
+  async deleteRepresentative(id: string): Promise<boolean> {
     if (this.engine === 'postgres') {
-      const existing = await this.prisma.shiftRepresentative.findUnique({ where: { shiftCode } });
-      if (!existing) return null;
+      const existing = await this.prisma.legalRepresentative.findUnique({ where: { id } });
+      if (!existing) return false;
       await this.prisma.$transaction([
-        this.prisma.shiftRepresentative.updateMany({ data: { isActive: false } }),
-        this.prisma.shiftRepresentative.update({ where: { shiftCode }, data: { isActive: true } }),
+        this.prisma.sapCenter.updateMany({
+          where: { representativeId: id },
+          data: { representativeId: null },
+        }),
+        this.prisma.legalRepresentative.delete({ where: { id } }),
       ]);
-      const r = await this.prisma.shiftRepresentative.findUnique({ where: { shiftCode } });
-      return { ...r, shiftCode: r.shiftCode as ShiftCode, updatedAt: r.updatedAt.toISOString() };
+      return true;
     }
-    const existing = this.sqlite!.prepare('SELECT * FROM shift_representatives WHERE shift_code = ?').get(shiftCode);
-    if (!existing) return null;
+    const existing = this.sqlite!.prepare('SELECT id FROM legal_representatives WHERE id = ?').get(id);
+    if (!existing) return false;
     const now = new Date().toISOString();
     this.sqlite!.exec('BEGIN');
     try {
-      this.sqlite!.prepare('UPDATE shift_representatives SET is_active = 0').run();
       this.sqlite!
-        .prepare('UPDATE shift_representatives SET is_active = 1, updated_at = ? WHERE shift_code = ?')
-        .run(now, shiftCode);
+        .prepare('UPDATE sap_centers SET representative_id = NULL, updated_at = ? WHERE representative_id = ?')
+        .run(now, id);
+      this.sqlite!.prepare('DELETE FROM legal_representatives WHERE id = ?').run(id);
       this.sqlite!.exec('COMMIT');
     } catch (err) {
       this.sqlite!.exec('ROLLBACK');
       throw err;
     }
-    const updated = this.sqlite!.prepare('SELECT * FROM shift_representatives WHERE shift_code = ?').get(shiftCode)!;
-    return this.mapSqliteShift(updated);
+    return true;
   }
 
-  private mapSqliteShift(row: Record<string, unknown>): ShiftRepresentative {
-    return {
-      shiftCode: String(row.shift_code) as ShiftCode,
-      label: String(row.label),
-      schedule: String(row.schedule),
-      representativeName: String(row.representative_name),
-      roleTitle: String(row.role_title),
-      notaryPower: String(row.notary_power ?? ''),
-      sealCode: String(row.seal_code ?? ''),
-      isActive: Boolean(row.is_active),
-      updatedAt: String(row.updated_at),
-    };
+  async getRepresentativeForCenter(centerCode?: string): Promise<LegalRepresentative | null> {
+    const rawCode = centerCode?.trim().toUpperCase();
+    let resolvedCode = rawCode || DEFAULT_CENTER_CODE;
+    if (resolvedCode === ALLOWED_PLANT_CODE) {
+      const hasLegacyCode = await this.findCenterByCode(resolvedCode);
+      if (!hasLegacyCode) resolvedCode = DEFAULT_CENTER_CODE;
+    }
+    const center = await this.findCenterByCode(resolvedCode);
+    if (!center?.representativeId) return null;
+    return this.findRepresentativeById(center.representativeId);
   }
 
   // --- Print Logs (append-only) ---

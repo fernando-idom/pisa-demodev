@@ -1,20 +1,17 @@
 import { spawn } from 'node:child_process';
 
-const isWin = process.platform === 'win32';
-const npmCmd = isWin ? 'npm.cmd' : 'npm';
-
 // Compila tipos compartidos antes de arrancar API y Web
-const buildShared = spawn(npmCmd, ['run', 'build', '--workspace=@pisa/shared'], {
+const buildShared = spawn('npm run build --workspace=@pisa/shared', {
   stdio: 'inherit',
-  shell: isWin,
+  shell: true,
 });
 
 buildShared.on('exit', (code) => {
   if (code !== 0) process.exit(code ?? 1);
 
   const procs = [
-    spawn(npmCmd, ['run', 'dev', '--workspace=@pisa/api'], { stdio: 'inherit', shell: isWin }),
-    spawn(npmCmd, ['run', 'dev', '--workspace=@pisa/web'], { stdio: 'inherit', shell: isWin }),
+    spawn('npm run dev --workspace=@pisa/api', { stdio: 'inherit', shell: true }),
+    spawn('npm run dev --workspace=@pisa/web', { stdio: 'inherit', shell: true }),
   ];
 
   const stop = () => {

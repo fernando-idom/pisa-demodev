@@ -1,4 +1,5 @@
 import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { readSessionCookie } from './auth-cookie.util';
 import { AuthService } from './auth.service';
 
 @Injectable()
@@ -8,10 +9,11 @@ export class JwtAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest();
     const header = String(req.headers?.authorization ?? '');
-    if (!header.startsWith('Bearer ')) {
+    const bearerToken = header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+    const token = bearerToken || readSessionCookie(req.headers?.cookie);
+    if (!token) {
       throw new UnauthorizedException('Autenticación requerida.');
     }
-    const token = header.slice('Bearer '.length).trim();
     req.user = await this.authService.verifyToken(token);
     return true;
   }

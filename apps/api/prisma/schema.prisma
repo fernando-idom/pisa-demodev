@@ -30,18 +30,28 @@ model AlternateAddress {
   @@map("alternate_addresses")
 }
 
-model ShiftRepresentative {
-  shiftCode          String   @id @map("shift_code")
-  label              String
-  schedule           String
-  representativeName String   @map("representative_name")
-  roleTitle          String   @map("role_title")
-  notaryPower        String   @default("") @map("notary_power")
-  sealCode           String   @default("") @map("seal_code")
-  isActive           Boolean  @default(false) @map("is_active")
-  updatedAt          DateTime @updatedAt @map("updated_at")
+model SapCenter {
+  code             String               @id
+  name             String
+  societyName      String               @map("society_name")
+  erpSystem        String               @default("") @map("erp_system")
+  representativeId String?              @map("representative_id")
+  representative   LegalRepresentative? @relation(fields: [representativeId], references: [id], onDelete: SetNull)
+  updatedAt        DateTime             @updatedAt @map("updated_at")
 
-  @@map("shift_representatives")
+  @@index([representativeId])
+  @@map("sap_centers")
+}
+
+model LegalRepresentative {
+  id                 String      @id @default(cuid())
+  representativeName String      @map("representative_name")
+  roleTitle          String      @map("role_title")
+  sealCode           String      @default("") @map("seal_code")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+  centers            SapCenter[]
+
+  @@map("legal_representatives")
 }
 
 // Bitacora de emision de solo insercion (append-only)

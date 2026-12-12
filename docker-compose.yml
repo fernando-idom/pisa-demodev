@@ -50,6 +50,9 @@ services:
       SAP_AUTH_TOKEN: ${SAP_AUTH_TOKEN:-}
       SAP_AUTH_USER: ${SAP_AUTH_USER:-}
       SAP_AUTH_PASSWORD: ${SAP_AUTH_PASSWORD:-}
+      SAP_TOKEN_URL: ${SAP_TOKEN_URL:-}
+      SAP_CLIENT_ID: ${SAP_CLIENT_ID:-}
+      SAP_CLIENT_SECRET: ${SAP_CLIENT_SECRET:-}
       SAP_API_KEY_HEADER: ${SAP_API_KEY_HEADER:-x-api-key}
       SAP_TIMEOUT_MS: ${SAP_TIMEOUT_MS:-10000}
       SAP_MAX_RETRIES: ${SAP_MAX_RETRIES:-2}
@@ -67,7 +70,7 @@ services:
     depends_on:
       - api
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-8080}:8080"
 
 volumes:
   pgdata:

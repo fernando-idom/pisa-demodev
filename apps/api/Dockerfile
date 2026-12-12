@@ -1,5 +1,6 @@
 FROM node:24-alpine AS builder
 WORKDIR /app
+ENV SCARF_ANALYTICS=false
 
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -24,12 +25,13 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
 
-COPY --from=production-dependencies /app/node_modules ./node_modules
-COPY --from=builder /app/packages/shared/package.json ./packages/shared/
-COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
-COPY --from=builder /app/apps/api/package.json ./apps/api/
-COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
-COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --chown=node:node --from=production-dependencies /app/node_modules ./node_modules
+COPY --chown=node:node --from=builder /app/packages/shared/package.json ./packages/shared/
+COPY --chown=node:node --from=builder /app/packages/shared/dist ./packages/shared/dist
+COPY --chown=node:node --from=builder /app/apps/api/package.json ./apps/api/
+COPY --chown=node:node --from=builder /app/apps/api/prisma ./apps/api/prisma
+COPY --chown=node:node --from=builder /app/apps/api/dist ./apps/api/dist
 
+USER node
 EXPOSE 8080
 CMD ["node", "apps/api/dist/main.js"]

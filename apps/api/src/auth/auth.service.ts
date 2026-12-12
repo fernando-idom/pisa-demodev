@@ -36,14 +36,16 @@ export class AuthService {
   }
 
   async verifyToken(token: string): Promise<AuthUser> {
+    let sub: string | undefined;
     try {
-      const { payload } = await jwtVerify(token, this.secret);
-      if (!payload.sub) throw new UnauthorizedException('Token inválido.');
-      const user = await this.db.findUserById(payload.sub);
-      if (!user || !user.active) throw new UnauthorizedException('Usuario inactivo.');
-      return { id: user.id, username: user.username, name: user.name };
+      const { payload } = await jwtVerify(token, this.secret, { algorithms: ['HS256'] });
+      sub = payload.sub;
     } catch {
       throw new UnauthorizedException('Sesión expirada o inválida.');
     }
+    if (!sub) throw new UnauthorizedException('Token inválido.');
+    const user = await this.db.findUserById(sub);
+    if (!user || !user.active) throw new UnauthorizedException('Usuario inactivo.');
+    return { id: user.id, username: user.username, name: user.name };
   }
 }

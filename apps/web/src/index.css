@@ -196,114 +196,116 @@
   }
 }
 
-/* Responsive semantic table with sticky header & container-query card fallback */
-.table-container {
-  container-type: inline-size;
-  max-inline-size: 100%;
-}
-
-.table-wrapper {
-  overflow: auto;
-  max-inline-size: 100%;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--card);
-}
-
-.pisa-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
-  font-size: 0.875rem;
-}
-
-.pisa-table > thead {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  background: var(--card-header);
-}
-
-.pisa-table > thead > tr > th,
-.pisa-table > tbody > tr > th,
-.pisa-table > tbody > tr > td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-
-.pisa-table > tbody > tr {
-  min-height: 3rem;
-}
-
-.pisa-table > thead > tr > th {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-
-.pisa-table > tbody > tr:last-child > td,
-.pisa-table > tbody > tr:last-child > th {
-  border-bottom: 0;
-}
-
-@container (width < 580px) {
-  .table-wrapper {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    overflow: visible;
+@layer components {
+  /* Responsive semantic table with sticky header & container-query card fallback */
+  .table-container {
+    container-type: inline-size;
+    max-inline-size: 100%;
   }
 
-  .pisa-table,
-  .pisa-table > thead,
-  .pisa-table > tbody,
-  .pisa-table > tbody > tr,
-  .pisa-table > tbody > tr > th,
-  .pisa-table > tbody > tr > td {
-    display: block;
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--card);
+  }
+
+  .pisa-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 0.875rem;
   }
 
   .pisa-table > thead {
-    display: none;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--card-header);
   }
 
-  .pisa-table > tbody > tr:not(.pisa-table-empty) {
-    margin-block-end: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--card);
-    overflow: hidden;
-  }
-
-  .pisa-table > tbody > tr:last-child {
-    margin-block-end: 0;
-  }
-
-  .pisa-table > tbody > tr.pisa-table-empty {
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--card);
-  }
-
+  .pisa-table > thead > tr > th,
   .pisa-table > tbody > tr > th,
   .pisa-table > tbody > tr > td {
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--border);
+    vertical-align: middle;
   }
 
-  .pisa-table > tbody > tr > :last-child {
+  .pisa-table > tbody > tr {
+    min-height: 3rem;
+  }
+
+  .pisa-table > thead > tr > th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .pisa-table > tbody > tr:last-child > td,
+  .pisa-table > tbody > tr:last-child > th {
     border-bottom: 0;
   }
 
-  .pisa-table > tbody > tr > th[data-label]::before,
-  .pisa-table > tbody > tr > td[data-label]::before {
-    content: attr(data-label) ": ";
-    font-weight: 600;
-    color: var(--muted-foreground);
-    margin-inline-end: 0.25rem;
+  @container (width < 580px) {
+    .table-wrapper {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    .pisa-table,
+    .pisa-table > thead,
+    .pisa-table > tbody,
+    .pisa-table > tbody > tr,
+    .pisa-table > tbody > tr > th,
+    .pisa-table > tbody > tr > td {
+      display: block;
+    }
+
+    .pisa-table > thead {
+      display: none;
+    }
+
+    .pisa-table > tbody > tr:not(.pisa-table-empty) {
+      margin-block-end: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--card);
+      overflow: hidden;
+    }
+
+    .pisa-table > tbody > tr:last-child {
+      margin-block-end: 0;
+    }
+
+    .pisa-table > tbody > tr.pisa-table-empty {
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--card);
+    }
+
+    .pisa-table > tbody > tr > th,
+    .pisa-table > tbody > tr > td {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pisa-table > tbody > tr > :last-child {
+      border-bottom: 0;
+    }
+
+    .pisa-table > tbody > tr > th[data-label]::before,
+    .pisa-table > tbody > tr > td[data-label]::before {
+      content: attr(data-label) ": ";
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-inline-end: 0.25rem;
+    }
   }
 }

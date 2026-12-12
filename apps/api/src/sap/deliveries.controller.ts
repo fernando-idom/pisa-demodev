@@ -12,7 +12,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { BatchLookupRequestSchema, UpdateDeliveryRemissionSchema } from '@pisa/shared';
+import {
+  BatchLookupRequestSchema,
+  DeliveryNumberSchema,
+  UpdateDeliveryRemissionSchema,
+} from '@pisa/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { CorrelatedRequest } from '../common/correlation.middleware';
 import { SapService } from './sap.service';
@@ -24,12 +28,31 @@ import { SapService } from './sap.service';
 export class DeliveriesController {
   constructor(@Inject(SapService) private readonly sapService: SapService) {}
 
+  private parseDeliveryNumber(raw: string): string {
+    const parsed = DeliveryNumberSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.issues[0]?.message ?? 'Número de entrega inválido.');
+    }
+    return parsed.data;
+  }
+
+  @Get(':deliveryNumber/marbete')
+  async getForMarbete(
+    @Param('deliveryNumber') deliveryNumber: string,
+    @Req() req: CorrelatedRequest,
+  ) {
+    return this.sapService.getDeliveryForMarbete(
+      this.parseDeliveryNumber(deliveryNumber),
+      req.correlationId,
+    );
+  }
+
   @Get(':deliveryNumber')
   async getOne(@Param('deliveryNumber') deliveryNumber: string, @Req() req: CorrelatedRequest) {
-    if (!deliveryNumber?.trim()) {
-      throw new BadRequestException('Número de entrega requerido.');
-    }
-    return this.sapService.getDelivery(deliveryNumber, req.correlationId);
+    return this.sapService.getDelivery(
+      this.parseDeliveryNumber(deliveryNumber),
+      req.correlationId,
+    );
   }
 
   @Put(':deliveryNumber/remission')
@@ -38,9 +61,7 @@ export class DeliveriesController {
     @Body() body: unknown,
     @Req() req: CorrelatedRequest,
   ) {
-    if (!deliveryNumber?.trim()) {
-      throw new BadRequestException('Número de entrega requerido.');
-    }
+    const cleanDelivery = this.parseDeliveryNumber(deliveryNumber);
     const parsed = UpdateDeliveryRemissionSchema.safeParse(body);
     if (!parsed.success) {
       throw new BadRequestException(
@@ -48,7 +69,7 @@ export class DeliveriesController {
       );
     }
     return this.sapService.setRemission(
-      deliveryNumber,
+      cleanDelivery,
       parsed.data.remissionNumber,
       req.correlationId,
     );
@@ -59,10 +80,10 @@ export class DeliveriesController {
     @Param('deliveryNumber') deliveryNumber: string,
     @Req() req: CorrelatedRequest,
   ) {
-    if (!deliveryNumber?.trim()) {
-      throw new BadRequestException('Número de entrega requerido.');
-    }
-    return this.sapService.deleteRemission(deliveryNumber, req.correlationId);
+    return this.sapService.deleteRemission(
+      this.parseDeliveryNumber(deliveryNumber),
+      req.correlationId,
+    );
   }
 
   @Post('lookup')

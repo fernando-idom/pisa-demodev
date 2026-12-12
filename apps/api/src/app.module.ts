@@ -25,6 +25,6 @@ import { TemplatesModule } from './templates/templates.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(CorrelationMiddleware).forRoutes('*');
+    consumer.apply(CorrelationMiddleware).forRoutes('{*path}');
   }
 }

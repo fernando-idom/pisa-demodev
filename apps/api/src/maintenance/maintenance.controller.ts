@@ -13,9 +13,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  ShiftCodeSchema,
-  UpdateShiftRepresentativeSchema,
+  AssignCenterRepresentativeSchema,
+  UpdateSapCenterSchema,
   UpsertAlternateAddressSchema,
+  UpsertLegalRepresentativeSchema,
+  UpsertSapCenterSchema,
 } from '@pisa/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DataStoreService } from '../db/datastore.service';
@@ -71,30 +73,108 @@ export class MaintenanceController {
     return { deleted: true };
   }
 
-  @Get('shifts')
-  listShifts() {
-    return this.db.listShifts();
+  @Get('centers')
+  listCenters() {
+    return this.db.listCenters();
   }
 
-  @Put('shifts/:shiftCode')
-  async updateShift(@Param('shiftCode') shiftCodeRaw: string, @Body() body: unknown) {
-    const codeParsed = ShiftCodeSchema.safeParse(shiftCodeRaw.toUpperCase());
-    if (!codeParsed.success) throw new BadRequestException('Turno inválido.');
-    const parsed = UpdateShiftRepresentativeSchema.safeParse(body);
+  @Post('centers')
+  async createCenter(@Body() body: unknown) {
+    const parsed = UpsertSapCenterSchema.safeParse(body);
     if (!parsed.success) {
-      throw new BadRequestException(parsed.error.issues[0]?.message ?? 'Datos de representante inválidos.');
+      throw new BadRequestException(parsed.error.issues[0]?.message ?? 'Datos de centro inválidos.');
     }
-    const updated = await this.db.updateShift(codeParsed.data, parsed.data);
-    if (!updated) throw new NotFoundException('Turno no encontrado.');
+    try {
+      return await this.db.createCenter(parsed.data);
+    } catch (err: any) {
+      if (err?.message === 'REPRESENTATIVE_NOT_FOUND') {
+        throw new BadRequestException('El representante legal seleccionado no existe.');
+      }
+      if (String(err?.message).includes('UNIQUE') || err?.code === 'P2002') {
+        throw new ConflictException(`Ya existe un centro SAP con código ${parsed.data.code.toUpperCase()}.`);
+      }
+      throw err;
+    }
+  }
+
+  @Put('centers/:code')
+  async updateCenter(@Param('code') code: string, @Body() body: unknown) {
+    const parsed = UpdateSapCenterSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.issues[0]?.message ?? 'Datos de centro inválidos.');
+    }
+    try {
+      const updated = await this.db.updateCenter(code, parsed.data);
+      if (!updated) throw new NotFoundException('Centro SAP no encontrado.');
+      return updated;
+    } catch (err: any) {
+      if (err?.message === 'REPRESENTATIVE_NOT_FOUND') {
+        throw new BadRequestException('El representante legal seleccionado no existe.');
+      }
+      throw err;
+    }
+  }
+
+  @Put('centers/:code/representative')
+  async assignCenterRepresentative(@Param('code') code: string, @Body() body: unknown) {
+    const parsed = AssignCenterRepresentativeSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(
+        parsed.error.issues[0]?.message ?? 'Datos de asignación de representante inválidos.',
+      );
+    }
+    try {
+      const updated = await this.db.assignCenterRepresentative(code, parsed.data.representativeId);
+      if (!updated) throw new NotFoundException('Centro SAP no encontrado.');
+      return updated;
+    } catch (err: any) {
+      if (err?.message === 'REPRESENTATIVE_NOT_FOUND') {
+        throw new BadRequestException('El representante legal seleccionado no existe.');
+      }
+      throw err;
+    }
+  }
+
+  @Delete('centers/:code')
+  async deleteCenter(@Param('code') code: string) {
+    const deleted = await this.db.deleteCenter(code);
+    if (!deleted) throw new NotFoundException('Centro SAP no encontrado.');
+    return { deleted: true };
+  }
+
+  @Get('representatives')
+  listRepresentatives() {
+    return this.db.listRepresentatives();
+  }
+
+  @Post('representatives')
+  createRepresentative(@Body() body: unknown) {
+    const parsed = UpsertLegalRepresentativeSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(
+        parsed.error.issues[0]?.message ?? 'Datos de representante inválidos.',
+      );
+    }
+    return this.db.createRepresentative(parsed.data);
+  }
+
+  @Put('representatives/:id')
+  async updateRepresentative(@Param('id') id: string, @Body() body: unknown) {
+    const parsed = UpsertLegalRepresentativeSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(
+        parsed.error.issues[0]?.message ?? 'Datos de representante inválidos.',
+      );
+    }
+    const updated = await this.db.updateRepresentative(id, parsed.data);
+    if (!updated) throw new NotFoundException('Representante legal no encontrado.');
     return updated;
   }
 
-  @Post('shifts/:shiftCode/activate')
-  async activateShift(@Param('shiftCode') shiftCodeRaw: string) {
-    const codeParsed = ShiftCodeSchema.safeParse(shiftCodeRaw.toUpperCase());
-    if (!codeParsed.success) throw new BadRequestException('Turno inválido.');
-    const updated = await this.db.activateShift(codeParsed.data);
-    if (!updated) throw new NotFoundException('Turno no encontrado.');
-    return updated;
+  @Delete('representatives/:id')
+  async deleteRepresentative(@Param('id') id: string) {
+    const deleted = await this.db.deleteRepresentative(id);
+    if (!deleted) throw new NotFoundException('Representante legal no encontrado.');
+    return { deleted: true };
   }
 }

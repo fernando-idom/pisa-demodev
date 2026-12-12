@@ -10,6 +10,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  optimizeDeps: {
+    include: ['@pisa/shared'],
+  },
+  build: {
+    commonjsOptions: {
+      include: [/packages[\\/]shared/, /node_modules/],
+    },
+  },
   server: {
     port: 5173,
     proxy: {

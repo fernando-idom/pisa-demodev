@@ -1,5 +1,5 @@
 import type React from 'react';
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type SubmitEvent } from 'react';
 import {
   Check,
   ChevronDown,
@@ -12,6 +12,7 @@ import {
   Pencil,
   Printer,
   ScanBarcode,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -20,7 +21,6 @@ import type {
   ClientType,
   DocumentTemplateId,
   NormalizedDelivery,
-  ShiftRepresentative,
 } from '@pisa/shared';
 import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
 import { Badge } from '../components/ui/badge';
@@ -67,9 +67,9 @@ export interface PrintDeliveryPageProps {
   recentDeliveries: string[];
   onAddRecent: (deliveryNumbers: string[]) => void;
   isMockMode: boolean;
-  activeShift: ShiftRepresentative | null;
   healthStatus: 'loading' | 'ok' | 'offline';
   onRetryHealth: () => void;
+  onOpenMarbetes: (deliveryNumber: string) => void;
 }
 
 interface LookupError {
@@ -129,6 +129,7 @@ export function PrintDeliveryPage({
   recentDeliveries,
   onAddRecent,
   isMockMode,
+  onOpenMarbetes,
 }: PrintDeliveryPageProps) {
   const [query, setQuery] = useState('');
   const [lookupErrors, setLookupErrors] = useState<LookupError[]>([]);
@@ -499,7 +500,7 @@ export function PrintDeliveryPage({
     }
   }
 
-  function handleSearchSubmit(e: FormEvent) {
+  function handleSearchSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setMenuOpen(false);
     void addDeliveries(query);
@@ -508,7 +509,7 @@ export function PrintDeliveryPage({
   function openRemissionDialog(focusDeliveryNumber?: string) {
     setRemissionDrafts((prev) => {
       const next = { ...prev };
-      for (const d of bienestarDeliveries) {
+      for (const d of deliveries) {
         if (next[d.deliveryNumber] === undefined) {
           next[d.deliveryNumber] = d.remissionNumber ?? '';
         }
@@ -517,8 +518,8 @@ export function PrintDeliveryPage({
     });
     const target =
       focusDeliveryNumber ??
-      bienestarDeliveries.find(isMissingRemission)?.deliveryNumber ??
-      bienestarDeliveries[0]?.deliveryNumber ??
+      deliveries.find(isMissingRemission)?.deliveryNumber ??
+      deliveries[0]?.deliveryNumber ??
       null;
     setRemissionDialogError(null);
     setRemissionSubmitAttempted(false);
@@ -529,7 +530,7 @@ export function PrintDeliveryPage({
     setRemissionDialogOpen(true);
   }
 
-  async function handleAddRemissionRow(e: FormEvent) {
+  async function handleAddRemissionRow(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const rawNum = newRemDelivery.trim();
     const rawRem = newRemValue.trim();
@@ -548,12 +549,6 @@ export function PrintDeliveryPage({
           return;
         }
         target = res.found[0];
-        if (target.clientType !== 'BIENESTAR') {
-          setRemissionDialogError(
-            `La entrega ${target.deliveryNumber} es IMSS y no utiliza orden de remisión.`,
-          );
-          return;
-        }
         const loaded = target;
         setDeliveries((prev) => {
           const map = new Map(prev.map((d) => [d.deliveryNumber, d]));
@@ -566,11 +561,6 @@ export function PrintDeliveryPage({
           return next;
         });
         onAddRecent([loaded.deliveryNumber]);
-      } else if (target.clientType !== 'BIENESTAR') {
-        setRemissionDialogError(
-          `La entrega ${target.deliveryNumber} es IMSS y no utiliza orden de remisión.`,
-        );
-        return;
       }
 
       if (rawRem) {
@@ -624,7 +614,7 @@ export function PrintDeliveryPage({
 
   async function handleSaveAllRemissions() {
     setRemissionSubmitAttempted(true);
-    const allRows = bienestarDeliveries.map((d) => ({
+    const allRows = deliveries.map((d) => ({
       deliveryNumber: d.deliveryNumber,
       value: (remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim(),
       current: d.remissionNumber ?? '',
@@ -1282,41 +1272,40 @@ export function PrintDeliveryPage({
                           <p className="mt-1 text-xs text-muted-foreground leading-snug">
                             {d.effectiveAddress}
                           </p>
-                          {(d.hasAlternateAddress ||
-                            isFullyPrinted ||
-                            isPartiallyPrinted ||
-                            d.clientType === 'BIENESTAR') && (
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                               {d.hasAlternateAddress && (
                                 <StatusBadge tone="warning" label="Domicilio alterno aplicado" />
                               )}
-                              {d.clientType === 'BIENESTAR' &&
-                                (isMissingRemission(d) ? (
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openRemissionDialog(d.deliveryNumber)}
-                                    className="border-warning-border bg-warning-subtle text-warning-text hover:bg-warning-subtle/80"
-                                  >
-                                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                    Capturar remisión
-                                    <span className="sr-only"> de {d.deliveryNumber}</span>
-                                  </Button>
-                                ) : (
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => openRemissionDialog(d.deliveryNumber)}
-                                    title="Editar orden de remisión"
-                                    className="border-success-border bg-success-subtle text-success-text hover:bg-success-subtle/80"
-                                  >
-                                    <span>Remisión:</span>
-                                    <span className="font-mono-code">{d.remissionNumber}</span>
-                                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                                  </Button>
-                                ))}
+                              {d.remissionNumber?.trim() ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openRemissionDialog(d.deliveryNumber)}
+                                  title="Editar orden de remisión"
+                                  className="border-success-border bg-success-subtle text-success-text hover:bg-success-subtle/80"
+                                >
+                                  <span>Remisión:</span>
+                                  <span className="font-mono-code">{d.remissionNumber}</span>
+                                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => openRemissionDialog(d.deliveryNumber)}
+                                  className={
+                                    d.clientType === 'BIENESTAR'
+                                      ? 'border-warning-border bg-warning-subtle text-warning-text hover:bg-warning-subtle/80'
+                                      : undefined
+                                  }
+                                >
+                                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                                  Capturar remisión
+                                  <span className="sr-only"> de {d.deliveryNumber}</span>
+                                </Button>
+                              )}
                               {isFullyPrinted && <StatusBadge tone="success" label="Impreso" />}
                               {isPartiallyPrinted && (
                                 <StatusBadge
@@ -1325,7 +1314,6 @@ export function PrintDeliveryPage({
                                 />
                               )}
                             </div>
-                          )}
                         </TableCell>
                         <TableCell data-label="Partidas" className="font-mono-code whitespace-nowrap">
                           {d.items.length} {d.items.length === 1 ? 'partida' : 'partidas'}
@@ -1337,6 +1325,15 @@ export function PrintDeliveryPage({
                         </TableCell>
                         <TableCell data-label="Acciones" className="text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title='Abrir marbetes 4×6"'
+                              aria-label={`Abrir marbetes de entrega ${d.deliveryNumber}`}
+                              onClick={() => onOpenMarbetes(d.deliveryNumber)}
+                            >
+                              <Tag className="w-4 h-4" aria-hidden="true" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -1559,6 +1556,39 @@ export function PrintDeliveryPage({
                                     </Card>
                                   );
                                 })}
+                                <Card className="p-4 flex flex-col justify-between gap-3">
+                                  <div>
+                                    <div className="flex items-center justify-between gap-2 min-h-5">
+                                      <span className="font-mono-code text-xs font-semibold text-primary">
+                                        Etiqueta 4×6&quot;
+                                      </span>
+                                      <span className="font-mono-code text-xs text-muted-foreground">
+                                        1 por copia
+                                      </span>
+                                    </div>
+                                    <h3 className="text-base font-bold text-foreground mt-1.5">
+                                      Marbetes de la entrega
+                                    </h3>
+                                    <p className="text-sm-pisa text-muted-foreground mt-1">
+                                      Etiquetas colectivas 4×6&quot; para las {d.items.length}{' '}
+                                      {d.items.length === 1 ? 'partida' : 'partidas'} cargadas de
+                                      esta entrega.
+                                    </p>
+                                  </div>
+
+                                  <div className="pt-2 border-t border-border">
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="lg"
+                                      className="w-full"
+                                      onClick={() => onOpenMarbetes(d.deliveryNumber)}
+                                    >
+                                      <Tag className="w-4 h-4" aria-hidden="true" />
+                                      Configurar e imprimir marbetes
+                                    </Button>
+                                  </div>
+                                </Card>
                               </div>
                             </div>
                           </TableCell>
@@ -1599,18 +1629,20 @@ export function PrintDeliveryPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {bienestarDeliveries.length > 0 && (
+              {deliveries.length > 0 && (
                 <Button
                   variant={missingRemissionSelected.length > 0 ? 'secondary' : 'outline'}
                   size="lg"
                   onClick={() =>
-                    openRemissionDialog(missingRemissionSelected[0]?.deliveryNumber)
+                    openRemissionDialog(
+                      missingRemissionSelected[0]?.deliveryNumber ?? deliveries[0]?.deliveryNumber,
+                    )
                   }
                 >
                   <Pencil className="w-4 h-4" aria-hidden="true" />
                   {missingRemissionSelected.length > 0
                     ? `Capturar remisiones (${missingRemissionSelected.length})`
-                    : `Remisiones (${bienestarDeliveries.length})`}
+                    : `Remisiones (${deliveries.length})`}
                 </Button>
               )}
               <Button
@@ -1716,16 +1748,18 @@ export function PrintDeliveryPage({
         onClose={() => {
           if (!savingRemissions) setRemissionDialogOpen(false);
         }}
-        title="Órdenes de remisión (Bienestar)"
-        description={`${bienestarDeliveries.length} ${bienestarDeliveries.length === 1 ? 'entrega' : 'entregas'} en cola · Pulsa Enter o Tab para pasar a la siguiente fila.`}
+        title="Órdenes de remisión"
+        description={`${deliveries.length} ${deliveries.length === 1 ? 'entrega' : 'entregas'} en cola · Pulsa Enter o Tab para pasar a la siguiente fila.`}
         error={remissionDialogError}
         maxWidthClass="sm:max-w-[min(860px,calc(100vw-2rem))]"
       >
         {(() => {
-          const dialogPendingCount = bienestarDeliveries.filter(
-            (d) => !(remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim(),
+          const dialogPendingCount = deliveries.filter(
+            (d) =>
+              d.clientType === 'BIENESTAR' &&
+              !(remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim(),
           ).length;
-          const dialogDirtyCount = bienestarDeliveries.filter((d) => {
+          const dialogDirtyCount = deliveries.filter((d) => {
             const val = (remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '').trim();
             return val.length > 0 && val !== (d.remissionNumber ?? '');
           }).length;
@@ -1751,10 +1785,10 @@ export function PrintDeliveryPage({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {bienestarDeliveries.map((d, idx) => {
+                    {deliveries.map((d, idx) => {
                       const draft = remissionDrafts[d.deliveryNumber] ?? d.remissionNumber ?? '';
                       const isEmpty = !draft.trim();
-                      const nextDelivery = bienestarDeliveries[idx + 1]?.deliveryNumber;
+                      const nextDelivery = deliveries[idx + 1]?.deliveryNumber;
 
                       return (
                         <tr key={d.deliveryNumber}>
@@ -1785,7 +1819,11 @@ export function PrintDeliveryPage({
                               autoComplete="off"
                               spellCheck={false}
                               value={draft}
-                              error={remissionSubmitAttempted && isEmpty}
+                              error={
+                                remissionSubmitAttempted &&
+                                isEmpty &&
+                                d.clientType === 'BIENESTAR'
+                              }
                               disabled={savingRemissions}
                               placeholder="Captura remisión…"
                               className="h-9 w-44 sm:w-48 font-mono-code text-xs placeholder:font-sans"
@@ -1804,7 +1842,7 @@ export function PrintDeliveryPage({
                                   nextEl?.select();
                                   return;
                                 }
-                                const firstEmpty = bienestarDeliveries.find(
+                                const firstEmpty = deliveries.find(
                                   (row) =>
                                     !(
                                       remissionDrafts[row.deliveryNumber] ??
@@ -1857,7 +1895,7 @@ export function PrintDeliveryPage({
                     size="sm"
                     className="h-auto w-full justify-between px-0 py-1 text-xs font-semibold text-foreground hover:bg-transparent"
                   >
-                    <span>Agregar otra entrega Bienestar a la cola</span>
+                    <span>Agregar otra entrega a la cola</span>
                     <ChevronDown
                       className={`w-4 h-4 text-muted-foreground transition-transform ${
                         addRemissionOpen ? 'rotate-180' : ''
@@ -1872,7 +1910,7 @@ export function PrintDeliveryPage({
                     className="mt-2.5 flex flex-col sm:flex-row gap-2"
                   >
                     <Label htmlFor="new-rem-delivery" className="sr-only">
-                      Número de entrega Bienestar
+                      Número de entrega
                     </Label>
                     <Input
                       id="new-rem-delivery"
@@ -1882,7 +1920,7 @@ export function PrintDeliveryPage({
                       value={newRemDelivery}
                       disabled={addingRemRow || savingRemissions}
                       onChange={(e) => setNewRemDelivery(e.target.value)}
-                      placeholder="Núm. entrega Bienestar…"
+                      placeholder="Núm. entrega…"
                       className="h-9 sm:w-48 font-mono-code text-xs placeholder:font-sans"
                     />
                     <Label htmlFor="new-rem-value" className="sr-only">

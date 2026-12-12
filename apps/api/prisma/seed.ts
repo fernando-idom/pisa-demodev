@@ -1,6 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/auth/password.util';
-import { DEFAULT_ADDRESSES, DEFAULT_SHIFTS, getDefaultUsers } from '../src/db/default-seed';
+import {
+  DEFAULT_ADDRESSES,
+  DEFAULT_CENTERS,
+  DEFAULT_REPRESENTATIVES,
+  getDefaultUsers,
+} from '../src/db/default-seed';
 
 async function main() {
   const prisma = new PrismaClient();
@@ -18,11 +23,28 @@ async function main() {
       });
     }
 
-    for (const s of DEFAULT_SHIFTS) {
-      await prisma.shiftRepresentative.upsert({
-        where: { shiftCode: s.shiftCode },
-        update: {},
-        create: s,
+    for (const rep of DEFAULT_REPRESENTATIVES) {
+      await prisma.legalRepresentative.upsert({
+        where: { id: rep.id },
+        update: {
+          representativeName: rep.representativeName,
+          roleTitle: rep.roleTitle,
+          sealCode: rep.sealCode,
+        },
+        create: rep,
+      });
+    }
+
+    for (const c of DEFAULT_CENTERS) {
+      await prisma.sapCenter.upsert({
+        where: { code: c.code },
+        update: {
+          name: c.name,
+          societyName: c.societyName,
+          erpSystem: c.erpSystem,
+          representativeId: c.representativeId,
+        },
+        create: c,
       });
     }
 

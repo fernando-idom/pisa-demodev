@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { mapSapResponseToDelivery, normalizeExpiryDate } from './sap.mapper';
+import { isBienestarOplDestination } from '@pisa/shared';
+import {
+  mapSapResponseForMarbete,
+  mapSapResponseToDelivery,
+  normalizeExpiryDate,
+  suggestMarbeteFormat,
+} from './sap.mapper';
 
 describe('sap.mapper', () => {
   it('normaliza caducidades MM/AAAA anteponiendo 01 y fechas ISO a DD/MM/AAAA', () => {
@@ -85,5 +91,138 @@ describe('sap.mapper', () => {
         posiciones: [{ clave: '1', descripcion: 'X', lote: 'L1', caducidad: '01/2028', cantidad: 1 }],
       }),
     ).toThrow(/IMSS o Bienestar/);
+  });
+
+  it('sugiere imss_resto para almacenes delegacionales IMSS y opl_imss solo para OPL/Birmex', () => {
+    const resto = mapSapResponseForMarbete({
+      deliveryNumber: '293286004',
+      plantCode: 'PISA_TEXCOCO',
+      clientType: 'IMSS',
+      clientName: 'IMSS DELEGACION NORTE DEL DF',
+      destinationName: 'I.M.S.S.(ALMACEN DELEGACION NORTE DEL DISTRITO FEDERAL)',
+      items: [{ materialCode: '010 000 5291 00', description: 'MEROPENEM', batch: 'J25A043', expiryDate: '04-2027', quantity: 229 }],
+    });
+    expect(resto.suggestedFormat).toBe('imss_resto');
+
+    expect(
+      suggestMarbeteFormat('IMSS', 'ALMACÉN DELEGACIONAL EN BAJA CALIFORNIA SUR', 'IMSS ORDINARIO OPL'),
+    ).toBe('opl_imss');
+  });
+
+  it('distingue destinos IMSS-Bienestar OPL de unidades directas', () => {
+    expect(isBienestarOplDestination('OPL IMSS BIENESTAR XALAPA')).toBe(true);
+    expect(isBienestarOplDestination('ALMACÉN ESTATAL IMSS-BIENESTAR ESTADO DE MÉXICO', 'Lerma')).toBe(true);
+    expect(isBienestarOplDestination('HOSPITAL GENERAL AJUSCO MEDIO')).toBe(false);
+    expect(isBienestarOplDestination('HOSPITAL GENERAL DE TOLUCA', 'Toluca')).toBe(false);
+  });
+
+  it('valida centro/WERKS contra lista de centros autorizados y rechaza centros no registrados', () => {
+    const centers = [
+      { code: 'DN16', name: 'Almacén General PISA Texcoco', societyName: 'PISA', erpSystem: 'ECC', representativeId: null, updatedAt: '' },
+      { code: '3501', name: 'Almacén General Dist. IARE', societyName: 'IARE', erpSystem: 'S/4HANA', representativeId: null, updatedAt: '' },
+    ];
+
+    const mapped = mapSapResponseToDelivery(
+      {
+        entrega: '0080412401',
+        centro: '3501',
+        cliente: 'IMSS',
+        posiciones: [{ clave: '1', descripcion: 'X', lote: 'L1', caducidad: '01/2028', cantidad: 1 }],
+      },
+      centers,
+    );
+    expect(mapped.plantCode).toBe('3501');
+    expect(mapped.plantName).toBe('Almacén General Dist. IARE');
+    expect(mapped.societyName).toBe('IARE');
+
+    expect(() =>
+      mapSapResponseToDelivery(
+        {
+          entrega: '0080412499',
+          centro: 'AG01',
+          cliente: 'IMSS',
+          posiciones: [{ clave: '1', descripcion: 'X', lote: 'L1', caducidad: '01/2028', cantidad: 1 }],
+        },
+        centers,
+      ),
+    ).toThrow(/AG01.*no está autorizado/);
+  });
+
+  it('mapea el contrato real de CPI (entregaSalida, unidadMedida, centro y ordenSuministro en posiciones)', () => {
+    const centers = [
+      { code: 'DF08', name: 'Centro DF08', societyName: 'PISA', erpSystem: 'ECC', representativeId: null, updatedAt: '' },
+    ];
+    const mapped = mapSapResponseToDelivery(
+      {
+        entregaSalida: '0290002906',
+        estado: 'OK',
+        cluesDestino: 'INSTITUTO',
+        nombreEstablecimiento: 'MEXICANO DEL SEGURO SOCIA',
+        direccion: 'AVENIDA PASEO DE LA REFORMA DE 476',
+        posiciones: [
+          {
+            posicion: '000010',
+            ordenSuministro: 'TEST',
+            clave: '010.0000.prueba',
+            descripcion: '1 ALNEX Sol. Iny. 100ml VET',
+            lote: '',
+            cantidad: 1,
+            unidadMedida: 'PZA',
+            centro: 'DF08',
+          },
+        ],
+      },
+      centers,
+    );
+
+    expect(mapped.deliveryNumber).toBe('0290002906');
+    expect(mapped.plantCode).toBe('DF08');
+    expect(mapped.clientType).toBe('IMSS');
+    expect(mapped.supplyOrder).toBe('TEST');
+    expect(mapped.destinationName).toBe('MEXICANO DEL SEGURO SOCIA');
+    expect(mapped.items[0].unit).toBe('PZA');
+  });
+
+  it('mapea entrega CPI de ISSSTE con nombre partido y posiciones Z005 vacias para marbete', () => {
+    const centers = [
+      { code: 'DN16', name: 'Almacén General PiSA Texcoco', societyName: 'PISA', erpSystem: 'ECC', representativeId: null, updatedAt: '' },
+    ];
+    const mapped = mapSapResponseForMarbete(
+      {
+        entregaSalida: '0290002907',
+        estado: 'ADVERTENCIA',
+        cluesDestino: 'INSTITUTO',
+        nombreEstablecimiento: 'DE SEGURIDAD Y SERVICIOS',
+        direccion: 'CALLE PRINCIPAL 123',
+        posiciones: [
+          {
+            posicion: '000010',
+            ordenSuministro: 'PRUEBA1',
+            clave: '',
+            descripcion: '',
+            lote: '',
+            cantidad: 5,
+            unidadMedida: 'PZA',
+            centro: 'DN16',
+          },
+          {
+            posicion: '900001',
+            ordenSuministro: 'PRUEBA1',
+            clave: '',
+            descripcion: '',
+            lote: '0000032278',
+            cantidad: 5,
+            unidadMedida: 'PZA',
+            centro: 'DN16',
+          },
+        ],
+      },
+      centers,
+    );
+
+    expect(mapped.clientType).toBe('ISSSTE');
+    expect(mapped.suggestedFormat).toBe('issste');
+    expect(mapped.plantCode).toBe('DN16');
+    expect(mapped.items).toHaveLength(2);
   });
 });

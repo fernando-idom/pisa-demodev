@@ -25,6 +25,11 @@ $PostgresDb = Get-EnvValue 'POSTGRES_DB'
 if (-not $PostgresDb) { $PostgresDb = 'pisa_print' }
 
 New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+$CurrentSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+& icacls $BackupDir /inheritance:r /grant:r "*${CurrentSid}:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  throw "No se pudieron restringir los permisos ACL en $BackupDir."
+}
 
 $Timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $BaseName = "${PostgresDb}_${Timestamp}"

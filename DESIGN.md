@@ -1,7 +1,7 @@
 # Sistema de Diseño — Gestor de Impresión PiSA Texcoco
 
 - **Modo**: **Operate** (aplicación operativa de andén/almacén con escáner de códigos de barras e impresora). La escaneabilidad, la velocidad de captura y la prevención de errores están por encima de la ornamentación.
-- **Alcance V1**: Exclusivo para **PiSA Texcoco** y clientes **IMSS** / **IMSS-Bienestar**. Pantallas: `Login`, `Imprimir entrega` y `Tablas de mantenimiento` (`Direcciones alternas` + `Representantes por turno`).
+- **Alcance V1**: Exclusivo para **PiSA Texcoco** y clientes **IMSS** / **IMSS-Bienestar**. Pantallas: `Login`, `Imprimir entrega` y `Tablas de mantenimiento` (`Direcciones alternas` + `Centros y representantes`).
 
 ## Paleta de Tokens (`apps/web/src/index.css`)
 - **Marca y acciones**: `--pisa-azul` / `--primary` (`#00559D`), `--primary-hover` (`#004078`), `--pisa-celeste` (`#2EAFFF`), `--pisa-hielo` (`#E0F5FC`), `--ring` (`#0077CC`).

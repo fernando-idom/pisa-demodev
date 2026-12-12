@@ -17,7 +17,12 @@ function loadEnvFile(): void {
     const eq = trimmed.indexOf('=');
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
-    const value = trimmed.slice(eq + 1).trim();
+    const rawVal = trimmed.slice(eq + 1).trim();
+    const value =
+      (rawVal.startsWith("'") && rawVal.endsWith("'")) ||
+      (rawVal.startsWith('"') && rawVal.endsWith('"'))
+        ? rawVal.slice(1, -1)
+        : rawVal;
     if (!(key in process.env)) process.env[key] = value;
   }
 }
@@ -25,24 +30,43 @@ function loadEnvFile(): void {
 async function bootstrap() {
   loadEnvFile();
   const app = await NestFactory.create(AppModule);
+  if (process.env.TRUST_PROXY === 'true' || Boolean(process.env.K_SERVICE)) {
+    app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  }
   app.use(helmet());
+
+  const configuredOrigins = (process.env.CORS_ORIGIN ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (process.env.K_SERVICE && configuredOrigins.length === 0) {
+    throw new Error('CORS_ORIGIN must be explicitly set when running on Cloud Run.');
+  }
   app.enableCors({
-    origin: process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()) || ['http://localhost:5173'],
+    origin: configuredOrigins.length > 0 ? configuredOrigins : ['http://localhost:5173'],
+    credentials: true,
     exposedHeaders: ['Content-Disposition', 'X-Pdf-Sha256', 'X-Total-Documents', 'X-Correlation-Id'],
   });
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Gestor de Impresión PiSA Texcoco — API')
-    .setDescription('API V1 para consulta SAP (IMSS / IMSS-Bienestar), tablas de mantenimiento, emisión PDF y bitácora.')
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  const enableSwagger = process.env.NODE_ENV !== 'production' || process.env.ENABLE_SWAGGER === 'true';
+  if (enableSwagger) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Gestor de Impresión PiSA Texcoco — API')
+      .setDescription('API V1 para consulta SAP (IMSS / IMSS-Bienestar), tablas de mantenimiento, emisión PDF y bitácora.')
+      .setVersion('1.0.0')
+      .addBearerAuth()
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/docs', app, document);
+  }
 
   const port = Number(process.env.PORT || 3001);
   await app.listen(port);
-  console.log(`PiSA Texcoco API escuchando en http://localhost:${port} (Swagger: http://localhost:${port}/api/docs)`);
+  console.log(
+    enableSwagger
+      ? `PiSA Texcoco API escuchando en http://localhost:${port} (Swagger: http://localhost:${port}/api/docs)`
+      : `PiSA Texcoco API escuchando en http://localhost:${port}`,
+  );
 }
 
 bootstrap();

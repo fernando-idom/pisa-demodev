@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import type { AuthUser } from '@pisa/shared';
 import { PisaHexCluster, PisaLogo } from '../components/PisaLogo';
@@ -8,7 +8,7 @@ import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Separator } from '../components/ui/separator';
-import { api, setStoredToken } from '../lib/api';
+import { api, notifyAuthSync } from '../lib/api';
 
 export interface LoginPageProps {
   onLogin: (user: AuthUser) => void;
@@ -23,13 +23,13 @@ export function LoginPage({ onLogin, isMockMode, sessionMessage }: LoginPageProp
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
       const res = await api.login(username, password);
-      setStoredToken(res.accessToken);
+      notifyAuthSync('login');
       onLogin(res.user);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No fue posible iniciar sesión.');

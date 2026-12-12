@@ -271,6 +271,143 @@ const MOCK_DELIVERIES: Record<string, Record<string, unknown>> = {
       },
     ],
   },
+  // Entregas demo basadas en Catálogo de Etiquetas CAB Logistics 2026
+  '293213562': {
+    deliveryNumber: '293213562',
+    orderNumber: '260457500',
+    contractNumber: '012NEF001I03125-108-00 / SAI U250733',
+    supplyOrder: '012NEF001I03125-108-00 / SAI U250733',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'Laboratorios PISA, S.A. de C.V.',
+    clientType: 'BIENESTAR',
+    clientName: 'IMSS-BIENESTAR',
+    sapClientId: 'IMSSB-XALAPA-01',
+    destinationName: 'OPL IMSS BIENESTAR XALAPA',
+    sapAddress: 'Carretera Xalapa-Veracruz Km 4.5, Xalapa, Veracruz',
+    deliveryDate: '2026-11-20',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '010.000.4061.00',
+        description:
+          'CISATRACURIO BESILATO DE. SOLUCIÓN INYECTABLE CADA ML CONTIENE: BESILATO DE CISATRACURIO EQUIVALENTE A 2 MG DE CISATRACURIO ENVASE CON 1 AMPOLLETA CON 5 ML. FORMA FARMACÉUTICA: SOLUCIÓN',
+        batch: 'B26A618',
+        manufactureDate: '01/04/2026',
+        expiryDate: '01/04/2028',
+        quantity: 100,
+        unit: 'PZA',
+        storageCondition: 'Conservese a Temperatura Entre 2-8 °C',
+        manufacturer: 'Laboratorios PISA, S.A. de C.V.',
+      },
+    ],
+  },
+  '293211387': {
+    deliveryNumber: '293211387',
+    orderNumber: '260457568',
+    contractNumber: '012NEF001I03125-108-00 / SAI U250733',
+    remissionNumber: '3708852',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'Laboratorios PISA, S.A. de C.V.',
+    clientType: 'IMSS',
+    clientName: 'IMSS ORDINARIO OPL',
+    sapClientId: 'IMSS-OPL-BCS-01',
+    destinationName: 'ALMACÉN DELEGACIONAL EN BAJA CALIFORNIA SUR',
+    sapAddress: 'CUAUHTÉMOC Y CARRANZA NO. 2415, COL. LA RINCONADA, C.P. 23040, LA PAZ, BAJA CALIFORNIA SUR',
+    deliveryDate: '2026-11-20',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '060.125.0038',
+        description:
+          'BOLSAS. PARA ALIMENTACIÓN PARENTERAL PEDIÁTRICA DE 500 ML DE ETILVINIL ACETATO CON BURETA DE 150 ML GRADUADA PARA LLENADO DE LA BOLSA EN VOLÚMENES PRECISOS CON CÁPSULA DE INYECCIÓN PARA MEDICAMENTOS CON CONEXIÓN LUER LOCK PARA EL SISTEMA DE LLENADO CON PINZA PARA SELLADO HERMÉTICO',
+        batch: '036624',
+        manufactureDate: '04/03/2026',
+        expiryDate: '04/03/2031',
+        quantity: 12,
+        unit: 'PZA',
+        sanitaryReg: '420C93 SSA',
+        storageCondition: 'CONSÉRVESE A NO MÁS DE 30°C',
+        manufacturer: 'Laboratorios PISA, S.A. de C.V.',
+      },
+    ],
+  },
+  '293299101': {
+    deliveryNumber: '293299101',
+    orderNumber: '260991001',
+    contractNumber: 'ISSSTE-CEN-2026-014',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'LABORATORIOS PISA S.A. DE C.V.',
+    clientType: 'ISSSTE',
+    clientName: 'ISSSTE',
+    sapClientId: 'ISSSTE-001',
+    destinationName: 'ALMACÉN CENTRAL ISSSTE CDMX',
+    sapAddress: 'Av. San Fernando No. 547, Tlalpan, CDMX',
+    deliveryDate: '2026-11-20',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '010.000.5165.00',
+        description: 'METFORMINA 850 MG, TABLETA.',
+        batch: 'U26Y188',
+        manufactureDate: '01/05/2026',
+        expiryDate: '01/05/2028',
+        quantity: 45,
+        unit: 'PZA',
+        sanitaryReg: '299M2000 SSA IV',
+        storageCondition: 'CONSÉRVESE A NO MÁS DE 30°C.',
+        manufacturer:
+          'LABORATORIOS PISA, S.A. DE C.V. CARRETERA SAN ISIDRO MAZATEPEC No. 7000, EDIFICIOS A, B, C Y E. SANTA CRUZ DE LAS FLORES, C.P. 45640, TLAJOMULCO DE ZUÑIGA, JALISCO, MÉXICO',
+        barcodeEan: '17501125167239',
+      },
+      {
+        lineNumber: '000020',
+        materialCode: '010.000.0476.00',
+        description: 'METILPREDNISOLONA 500 MG, S.I.',
+        batch: 'Z24J042',
+        manufactureDate: '01/06/2024',
+        expiryDate: '01/06/2026',
+        quantity: 1,
+        unit: 'PZA',
+        sanitaryReg: '466M2002 SSA IV',
+        storageCondition: 'CONSÉRVESE A NO MÁS DE 30°C. PROTÉJASE DE LA LUZ.',
+        manufacturer:
+          'LABORATORIOS PISA, S.A. DE C.V. CALLE 7 No. 1308, ZONA INDUSTRIAL, C.P. 44940, GUADALAJARA, JALISCO, MÉXICO.',
+        barcodeEan: '17501125198035',
+      },
+    ],
+  },
+  '293299202': {
+    deliveryNumber: '293299202',
+    orderNumber: '260992002',
+    contractNumber: 'OPD-HCG-2026-088',
+    plantCode: 'PISA_TEXCOCO',
+    plantName: 'PiSA Texcoco',
+    societyName: 'LABORATORIOS PISA S.A. DE C.V.',
+    clientType: 'OPD',
+    clientName: 'OPD HOSPITAL CIVIL DE GUADALAJARA',
+    sapClientId: 'OPD-HCG-01',
+    destinationName: 'HOSPITAL CIVIL DE GUADALAJARA',
+    sapAddress: 'Calle Hospital No. 278, Col. El Retiro, Guadalajara, Jal.',
+    deliveryDate: '2026-11-20',
+    items: [
+      {
+        lineNumber: '000010',
+        materialCode: '2541241140',
+        description:
+          'EQUIPOS. PARA VENOCLISIS. SIN AGUJA ESTÉRILES DESECHABLES. NORMOGOTERO. MARCA PYMPSA PRESENTACION EQUIPO',
+        batch: '026451',
+        manufactureDate: '01/02/2026',
+        expiryDate: '01/02/2031',
+        quantity: 192,
+        unit: 'PZA',
+        sanitaryReg: '84828 SSA',
+        manufacturer: 'LABORATORIOS PISA S.A. DE C.V.',
+      },
+    ],
+  },
 };
 
 export class MockSapProvider implements SapProvider {
@@ -289,6 +426,42 @@ export class MockSapProvider implements SapProvider {
 
 const RETRYABLE_HTTP_STATUSES = new Set([502, 503, 504]);
 const RETRY_DELAYS_MS = [200, 500];
+const MAX_SAP_RESPONSE_BYTES = 5 * 1024 * 1024;
+
+function assertSafeSapUrl(rawUrl: string, label: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new BadGatewayException(`${label} no es una URL válida.`);
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new BadGatewayException(`${label} debe usar protocolo HTTP o HTTPS.`);
+  }
+  if (process.env.K_SERVICE && parsed.protocol !== 'https:') {
+    throw new BadGatewayException(`${label} debe usar HTTPS en producción.`);
+  }
+  return rawUrl;
+}
+
+async function readBoundedJson(response: Response, label: string): Promise<any> {
+  const lenHeader = response.headers?.get?.('content-length');
+  if (lenHeader !== null && lenHeader !== undefined) {
+    const contentLength = Number(lenHeader);
+    if (Number.isFinite(contentLength) && contentLength > MAX_SAP_RESPONSE_BYTES) {
+      await response.body?.cancel?.().catch(() => {});
+      throw new BadGatewayException(`Respuesta de ${label} excede el tamaño máximo permitido.`);
+    }
+  }
+  if (typeof response.text === 'function') {
+    const text = await response.text();
+    if (Buffer.byteLength(text, 'utf8') > MAX_SAP_RESPONSE_BYTES) {
+      throw new BadGatewayException(`Respuesta de ${label} excede el tamaño máximo permitido.`);
+    }
+    return JSON.parse(text);
+  }
+  return response.json();
+}
 
 function resolveMaxRetries(): number {
   const raw = process.env.SAP_MAX_RETRIES;
@@ -303,15 +476,79 @@ function sleep(ms: number): Promise<void> {
 
 export class CpiSapProvider implements SapProvider {
   public readonly mode = 'http' as const;
+  private cachedToken: { value: string; expiresAt: number } | null = null;
 
-  private buildHeaders(correlationId: string): Record<string, string> {
+  private async fetchOAuthToken(timeoutMs: number): Promise<string> {
+    if (this.cachedToken && this.cachedToken.expiresAt > Date.now()) {
+      return this.cachedToken.value;
+    }
+
+    const rawTokenUrl = process.env.SAP_TOKEN_URL?.trim();
+    const clientId = (process.env.SAP_CLIENT_ID ?? process.env.SAP_AUTH_USER)?.trim();
+    const clientSecret = (process.env.SAP_CLIENT_SECRET ?? process.env.SAP_AUTH_PASSWORD)?.trim();
+    if (!rawTokenUrl || !clientId || !clientSecret) {
+      throw new BadGatewayException(
+        'Configuración OAuth2 de SAP incompleta (SAP_TOKEN_URL, SAP_CLIENT_ID, SAP_CLIENT_SECRET).',
+      );
+    }
+
+    const tokenUrl = assertSafeSapUrl(rawTokenUrl, 'SAP_TOKEN_URL');
+    const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    let response: Response;
+    try {
+      response = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${basic}`,
+        },
+        body: 'grant_type=client_credentials',
+        redirect: 'error',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (err: any) {
+      if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+        throw new GatewayTimeoutException(`El servidor OAuth2 de SAP tardó más de ${timeoutMs} ms.`);
+      }
+      throw new BadGatewayException('No fue posible conectar con el servidor OAuth2 de SAP.');
+    }
+
+    if (response.status === 401 || response.status === 403) {
+      await response.body?.cancel?.().catch(() => {});
+      throw new UnauthorizedException('Credenciales OAuth2 de SAP rechazadas.');
+    }
+    if (!response.ok) {
+      await response.body?.cancel?.().catch(() => {});
+      throw new BadGatewayException(`Error HTTP ${response.status} al obtener token OAuth2 de SAP.`);
+    }
+
+    const data = (await readBoundedJson(response, 'OAuth2 SAP')) as {
+      access_token?: unknown;
+      expires_in?: unknown;
+    };
+    if (typeof data?.access_token !== 'string' || !data.access_token) {
+      throw new BadGatewayException('Respuesta OAuth2 de SAP sin access_token válido.');
+    }
+
+    const expiresIn = typeof data.expires_in === 'number' && Number.isFinite(data.expires_in) ? data.expires_in : 0;
+    this.cachedToken = {
+      value: data.access_token,
+      expiresAt: Date.now() + Math.max(0, expiresIn - 30) * 1000,
+    };
+    return data.access_token;
+  }
+
+  private async buildHeaders(correlationId: string, timeoutMs: number): Promise<Record<string, string>> {
     const headers: Record<string, string> = {
       Accept: 'application/json',
       'X-Correlation-Id': correlationId,
     };
 
     const authType = (process.env.SAP_AUTH_TYPE || 'none').toLowerCase();
-    if (authType === 'bearer' && process.env.SAP_AUTH_TOKEN) {
+    if (authType === 'oauth2' || authType === 'client_credentials') {
+      headers.Authorization = `Bearer ${await this.fetchOAuthToken(timeoutMs)}`;
+    } else if (authType === 'bearer' && process.env.SAP_AUTH_TOKEN) {
       headers.Authorization = `Bearer ${process.env.SAP_AUTH_TOKEN}`;
     } else if (authType === 'basic' && process.env.SAP_AUTH_USER) {
       const encoded = Buffer.from(
@@ -326,10 +563,11 @@ export class CpiSapProvider implements SapProvider {
   }
 
   async fetchRawDelivery(deliveryNumber: string, correlationId?: string): Promise<unknown> {
-    const baseUrl = process.env.SAP_ENDPOINT_URL?.trim();
-    if (!baseUrl) {
+    const rawBaseUrl = process.env.SAP_ENDPOINT_URL?.trim();
+    if (!rawBaseUrl) {
       throw new BadGatewayException('SAP_ENDPOINT_URL no está configurado en el servidor.');
     }
+    const baseUrl = assertSafeSapUrl(rawBaseUrl, 'SAP_ENDPOINT_URL');
 
     const method = (process.env.SAP_HTTP_METHOD || 'GET').toUpperCase();
     const paramName = process.env.SAP_DELIVERY_PARAM || 'entrega';
@@ -337,13 +575,14 @@ export class CpiSapProvider implements SapProvider {
     const timeoutMs = Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 10000;
     const maxRetries = resolveMaxRetries();
     const resolvedCorrelationId = correlationId?.trim() || randomUUID();
-    const headers = this.buildHeaders(resolvedCorrelationId);
+    const headers = await this.buildHeaders(resolvedCorrelationId, timeoutMs);
 
     let url = baseUrl;
     let body: string | undefined;
     if (method === 'POST') {
       headers['Content-Type'] = 'application/json';
-      body = JSON.stringify({ [paramName]: deliveryNumber.trim() });
+      const cleaned = deliveryNumber.trim();
+      body = JSON.stringify({ [paramName]: paramName === 'entregas' ? [cleaned] : cleaned });
     } else {
       const sep = baseUrl.includes('?') ? '&' : '?';
       url = `${baseUrl}${sep}${encodeURIComponent(paramName)}=${encodeURIComponent(deliveryNumber.trim())}`;
@@ -356,6 +595,7 @@ export class CpiSapProvider implements SapProvider {
           method,
           headers,
           body,
+          redirect: 'error',
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (err: any) {
@@ -381,6 +621,7 @@ export class CpiSapProvider implements SapProvider {
         );
       }
       if (response.status === 401 || response.status === 403) {
+        this.cachedToken = null;
         await response.body?.cancel?.().catch(() => {});
         throw new UnauthorizedException('Credenciales de integración SAP rechazadas.');
       }
@@ -407,7 +648,25 @@ export class CpiSapProvider implements SapProvider {
         );
       }
 
-      return response.json();
+      const payload = await readBoundedJson(response, 'SAP');
+      if (payload && typeof payload === 'object' && Array.isArray((payload as any).entregas)) {
+        const list = (payload as any).entregas as Array<Record<string, any>>;
+        const target = deliveryNumber.trim().replace(/^0+/, '');
+        const entry =
+          list.find((e) => {
+            const id = String(e?.entregaSalida ?? e?.entrega ?? e?.deliveryNumber ?? '').trim().replace(/^0+/, '');
+            return id === target;
+          }) ?? list[0];
+        if (!entry) {
+          throw new NotFoundException(`No encontramos la entrega ${deliveryNumber} en SAP.`);
+        }
+        if (String(entry.estado ?? '').toUpperCase() === 'ERROR') {
+          const sapMsg = Array.isArray(entry.mensajes) ? String(entry.mensajes[0]?.mensaje ?? '').trim() : '';
+          throw new NotFoundException(sapMsg || `No encontramos la entrega ${deliveryNumber} en SAP.`);
+        }
+        return entry;
+      }
+      return payload;
     }
 
     throw new BadGatewayException(

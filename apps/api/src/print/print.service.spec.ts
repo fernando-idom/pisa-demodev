@@ -60,9 +60,10 @@ describe('PrintService & SapService (end-to-end en memoria)', () => {
     expect(formatImssLongDate('17/11/2026')).toBe('17 de Noviembre del 2026');
 
     const delivery = await sap.getDelivery('293286004');
-    const shift = await db.getActiveShift();
+    const rep = await db.getRepresentativeForCenter(delivery.plantCode);
+    expect(rep).not.toBeNull();
 
-    const input = buildPdfmeInput('imss_cartas_entrega', delivery, shift);
+    const input = buildPdfmeInput('imss_cartas_entrega', delivery, rep!);
     expect(input.zcv1_subjectLine).toBe('ASUNTO: CARTA DE VICIOS OCULTOS');
     expect(input.zcv1_placeAndDate).toBe('Guadalajara, Jal., a 17-11-2026');
     expect(input.zcv1_orderRefBlock).toBe('274674493');
@@ -103,8 +104,9 @@ describe('PrintService & SapService (end-to-end en memoria)', () => {
     const updated = await sap.setRemission('293284063', '1214124319');
     expect(updated.remissionNumber).toBe('1214124319');
 
-    const shift = await db.getActiveShift();
-    const input = buildPdfmeInput('bienestar_cartas_entrega', updated, shift);
+    const rep = await db.getRepresentativeForCenter(updated.plantCode);
+    expect(rep).not.toBeNull();
+    const input = buildPdfmeInput('bienestar_cartas_entrega', updated, rep!);
     expect(input.zcv7_docTitle).toBe('CARTA GARANTÍA CONTRA DEFECTOS Y/O VICIOS OCULTOS');
     expect(input.zcv7_placeAndDate).toBe('Guadalajara, Jal., a viernes, 13 de noviembre de 2026');
     expect(JSON.parse(input.zcv7_itemsTable)).toEqual([
@@ -169,5 +171,86 @@ describe('PrintService & SapService (end-to-end en memoria)', () => {
     expect(logs[0].username).toBe('operador');
     expect(logs[0].pdfSha256).toBe(batch.sha256);
     expect(logs[0].deliveryNumbers).toEqual(['0080412377', '0080412401']);
+  });
+
+  it('usa el representante del centro de la entrega y rechaza impresion si el centro no tiene titular', async () => {
+    await db.createCenter({
+      code: 'AG01',
+      name: 'Almacén General Nuevo',
+      societyName: 'AMSA',
+      erpSystem: 'S/4HANA',
+      representativeId: null,
+    });
+    const originalFetch = sap['provider'].fetchRawDelivery;
+    let mockCenter = '1093';
+    sap['provider'].fetchRawDelivery = async (deliveryNumber: string) => ({
+      deliveryNumber,
+      centro: mockCenter,
+      clientType: 'IMSS',
+      destinationName: 'ALMACEN TEST',
+      sapAddress: 'Calle 1',
+      items: [
+        {
+          lineNumber: '000010',
+          materialCode: '010.000.0104',
+          description: 'Paracetamol',
+          batch: 'L1',
+          expiryDate: '05/2028',
+          quantity: 10,
+          unit: 'CAJ',
+        },
+      ],
+    });
+
+    try {
+      const ok1093 = await printService.generateSingle('293200002', 'imss_cartas_entrega', userId);
+      expect(ok1093.buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+
+      mockCenter = 'AG01';
+      await expect(
+        printService.generateSingle('293200001', 'imss_cartas_entrega', userId),
+      ).rejects.toThrow(/centro AG01 no tiene representante legal asignado/i);
+
+      await db.assignCenterRepresentative('AG01', 'rep-leg-03');
+      const okAg01 = await printService.generateSingle('293200003', 'imss_cartas_entrega', userId);
+      expect(okAg01.buffer.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    } finally {
+      sap['provider'].fetchRawDelivery = originalFetch;
+      await db.deleteCenter('AG01');
+    }
+  });
+
+  it('sanitiza filename en generateSingle y generateBatch contra caracteres de header', async () => {
+    const originalFetch = sap['provider'].fetchRawDelivery;
+    sap['provider'].fetchRawDelivery = async () => ({
+      deliveryNumber: '2932"\r\n/evil',
+      plantCode: 'DN16',
+      clientType: 'IMSS',
+      destinationName: 'ALMACEN TEST',
+      sapAddress: 'Calle 1',
+      items: [
+        {
+          lineNumber: '000010',
+          materialCode: '010.000.0104',
+          description: 'Paracetamol',
+          batch: 'L1',
+          expiryDate: '05/2028',
+          quantity: 10,
+          unit: 'CAJ',
+        },
+      ],
+    });
+
+    try {
+      const single = await printService.generateSingle('2932evil', 'imss_cartas_entrega', userId);
+      expect(single.filename).toBe('2932evil_imss_cartas_entrega.pdf');
+      expect(single.filename).not.toMatch(/["\r\n/\\]/);
+
+      const batch = await printService.generateBatch(['2932evil'], userId);
+      expect(batch.filename).toBe('entrega_2932evil.pdf');
+      expect(batch.filename).not.toMatch(/["\r\n/\\]/);
+    } finally {
+      sap['provider'].fetchRawDelivery = originalFetch;
+    }
   });
 });
